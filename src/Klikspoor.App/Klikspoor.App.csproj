@@ -16,6 +16,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Resource Include="Assets\klikspoor.ico" />
     <Resource Include="Fonts\*.ttf" />
     <!-- The licence of the font has to travel with the app. -->

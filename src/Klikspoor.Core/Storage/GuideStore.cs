@@ -20,9 +20,6 @@ public sealed class GuideStore(string rootFolder)
 {
     private const string GuideFileName = "guide.json";
 
-    public static string DefaultRootFolder => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Klikspoor", "Guides");
-
     public string GetFolder(Guid guideId) => Path.Combine(rootFolder, guideId.ToString());
 
     public string GetImagePath(Guid guideId, string fileName) => Path.Combine(GetFolder(guideId), Path.GetFileName(fileName));

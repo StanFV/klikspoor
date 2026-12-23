@@ -31,6 +31,7 @@ public sealed class StepRecorderTests : IDisposable
 
         var guide = store.Load(recorder.Guide.Id);
         Assert.Equal(Enumerable.Range(1, 20), guide.Steps.Select(s => s.Order));
+        Assert.All(guide.Steps, s => Assert.Equal(1.5, s.Scale));
         Assert.Equal(Enumerable.Range(0, 20).Select(i => (PixelPoint?)new PixelPoint(i * 5, 10)), guide.Steps.Select(s => s.ClickPosition));
         Assert.Equal(20, Directory.GetFiles(store.GetFolder(guide.Id), "*.png").Length);
     }
@@ -194,7 +195,7 @@ public sealed class StepRecorderTests : IDisposable
                 (pixels[i], pixels[i + 1], pixels[i + 2]) = (10, 20, 30);
             }
 
-            return new CapturedImage(pixels, Screen);
+            return new CapturedImage(pixels, Screen, Scale: 1.5);
         }
     }
 }

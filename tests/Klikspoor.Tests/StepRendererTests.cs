@@ -20,8 +20,19 @@ public class StepRendererTests
         var result = StepRenderer.Render(CreateImage(), step, TestPalette.Create(), 1000);
 
         Assert.Equal((200, 100), (result.PixelWidth, result.PixelHeight));
-        Assert.Equal(Colors.Red, GetPixel(result, 50, 50));
+        // The ring is 56 pixels across with a line of 6 and a white border of 3. The clicked place stays visible.
+        Assert.Equal(Colors.Red, GetPixel(result, 50 + 25, 50));
+        Assert.Equal(Colors.White, GetPixel(result, 50 + 29, 50));
+        Assert.Equal(Colors.Gray, GetPixel(result, 50, 50));
         Assert.Equal(Colors.Gray, GetPixel(result, 190, 10));
+    }
+
+    [Fact]
+    public void TheRingGrowsWithTheScalingOfTheScreen()
+    {
+        var step = new Step { ClickPosition = new PixelPoint(200, 100), Scale = 2 };
+
+        Assert.Equal(Colors.Red, GetPixel(StepRenderer.Render(CreateImage(), step, TestPalette.Create(), 1000), 200 + 50, 100));
     }
 
     [Fact]

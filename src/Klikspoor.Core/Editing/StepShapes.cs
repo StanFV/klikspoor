@@ -28,13 +28,12 @@ public readonly record struct Shape(PixelPoint Position, PixelSize Size)
 public static class StepShapes
 {
     public const int MinimumSize = 12;
+    private const int RingRadius = 28;
     private const int MinimumZoom = 80;
     private const double ZoomPart = 0.45;
 
     public static ClickMarker? GetMarker(Step step, int imageWidth) => step.Marker
-        ?? (step.ClickPosition is { } click ? new ClickMarker(click, GetStandardRadius(imageWidth)) : null);
-
-    public static int GetStandardRadius(int imageWidth) => Math.Clamp(imageWidth / 60, 20, 64);
+        ?? (step.ClickPosition is { } click ? new ClickMarker(click, (int)Math.Round(RingRadius * step.Scale)) : null);
 
     public static PixelRect GetTextBounds(Annotation text) => new(
         text.Position.X, text.Position.Y, text.Size.Width, text.Size.Height * CountLines(text));

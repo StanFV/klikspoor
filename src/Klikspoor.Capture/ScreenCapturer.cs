@@ -7,7 +7,8 @@ namespace Klikspoor.Capture;
 
 /// <param name="Pixels">Rows from top to bottom, four bytes per pixel in the order blue, green, red, unused.</param>
 /// <param name="Area">The captured area on the virtual desktop in physical pixels.</param>
-public sealed record CapturedImage(byte[] Pixels, PixelRect Area, string? WindowTitle = null)
+/// <param name="Scale">The scaling of the screen, where 1 means 100%.</param>
+public sealed record CapturedImage(byte[] Pixels, PixelRect Area, string? WindowTitle = null, double Scale = 1)
 {
     public int Stride => Area.Width * 4;
 }
@@ -68,7 +69,7 @@ public sealed class ScreenCapturer(CaptureMode mode) : IScreenCapturer, IDisposa
             Marshal.Copy(target.Bits + (nint)row * target.Width * 4, pixels, row * stride, stride);
         }
 
-        return new CapturedImage(pixels, area, captureTarget.WindowTitle);
+        return new CapturedImage(pixels, area, captureTarget.WindowTitle, captureTarget.Scale);
     }
 
     /// <summary>The surface only grows, so switching between screens or windows stays fast.</summary>

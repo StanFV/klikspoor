@@ -9,6 +9,9 @@ public sealed class Step
     public string Description { get; set; } = "";
     public string ImageFileName { get; set; } = "";
     public PixelPoint? ClickPosition { get; set; }
+
+    /// <summary>The scaling of the screen during the recording. 1 means 100%. Marks grow with it.</summary>
+    public double Scale { get; set; } = 1;
     public ClickButton? Button { get; set; }
 
     /// <summary>Null means the standard marker on the click position.</summary>

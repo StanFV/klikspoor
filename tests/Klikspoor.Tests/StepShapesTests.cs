@@ -112,7 +112,7 @@ public class MarkerShapeTests
         StepShapes.SetMarkerShape(step, MarkerShape.Pill, Image);
 
         Assert.Equal(new PixelPoint(400, 300), step.Marker!.Position);
-        Assert.Equal(new PixelSize(100, 40), step.Marker.Size);
+        Assert.Equal(new PixelSize(140, 56), step.Marker.Size);
     }
 
     [Fact]
@@ -124,7 +124,7 @@ public class MarkerShapeTests
 
         StepShapes.Set(step, Marker, StepShapes.Resize(step, Marker, shape, 3, new PixelPoint(550, 0), Image), Image.Width);
 
-        Assert.Equal(PixelRect.FromEdges(350, 280, 550, 320), StepShapes.Get(step, Marker, Image.Width)!.Value.Bounds);
+        Assert.Equal(PixelRect.FromEdges(330, 272, 550, 328), StepShapes.Get(step, Marker, Image.Width)!.Value.Bounds);
         Assert.Equal(8, StepShapes.GetHandles(step, Marker, shape).Count);
     }
 }

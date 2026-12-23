@@ -137,6 +137,7 @@ public sealed class StepRecorder
             var image = capture();
             step.ClickPosition = click is { } position ? image.Area.ToRelative(position) : null;
             step.WindowTitle = image.WindowTitle;
+            step.Scale = image.Scale;
             saveQueue.Add(() => SaveStep(step, lookup, image));
         }
         catch (Exception ex) when (ex is Win32Exception or OutOfMemoryException)

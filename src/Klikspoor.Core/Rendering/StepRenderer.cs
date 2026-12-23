@@ -12,6 +12,8 @@ namespace Klikspoor.Core.Rendering;
 public static class StepRenderer
 {
     private const double SeamOverlap = 3;
+    private const double RingLine = 6 / 28.0;
+    private const double RingBorder = 3 / 28.0;
     private const double FontPart = 0.62;
     private const double PaddingPart = 0.35;
 
@@ -127,10 +129,11 @@ public static class StepRenderer
 
         // Pixel centre, so the marker lands on the clicked pixel itself.
         var centre = new Point(marker.Position.X + 0.5, marker.Position.Y + 0.5);
-        var color = palette.Get(marker.Color).Mark;
-        var thickness = marker.Radius / 5.0;
-        context.DrawEllipse(null, CreatePen(color, thickness), centre, marker.Radius, marker.Radius);
-        context.DrawEllipse(CreateBrush(color), null, centre, thickness / 2, thickness / 2);
+        var thickness = marker.Radius * RingLine;
+        var middle = marker.Radius - thickness / 2;
+        // The white border keeps the ring visible on every background.
+        context.DrawEllipse(null, CreatePen(palette.White, thickness + 2 * marker.Radius * RingBorder), centre, middle, middle);
+        context.DrawEllipse(null, CreatePen(palette.Get(marker.Color).Mark, thickness), centre, middle, middle);
     }
 
     private static void DrawArrow(DrawingContext context, Point start, Point tip, Brush brush, double line)

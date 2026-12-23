@@ -182,6 +182,9 @@ internal static class NativeMethods
     [DllImport("user32.dll", EntryPoint = "GetMonitorInfoW")]
     public static extern bool GetMonitorInfo(nint monitor, ref MONITORINFO info);
 
+    [DllImport("shcore.dll")]
+    public static extern int GetDpiForMonitor(nint monitor, int type, out uint dpiX, out uint dpiY);
+
     [DllImport("user32.dll")]
     public static extern nint GetDC(nint window);
 

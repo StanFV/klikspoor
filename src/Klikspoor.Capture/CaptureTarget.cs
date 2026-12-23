@@ -6,7 +6,7 @@ using static Klikspoor.Capture.NativeMethods;
 namespace Klikspoor.Capture;
 
 /// <summary>Decides which part of the desktop belongs in the image.</summary>
-internal sealed record CaptureTarget(PixelRect Area, string? WindowTitle)
+internal sealed record CaptureTarget(PixelRect Area, string? WindowTitle, double Scale)
 {
     // The desktop and the taskbar are windows too, but an image of only those is of no use.
     private static readonly string[] ShellClasses = ["Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd"];
@@ -26,7 +26,7 @@ internal sealed record CaptureTarget(PixelRect Area, string? WindowTitle)
             }
         }
 
-        return new CaptureTarget(area, GetTitle(main));
+        return new CaptureTarget(area, GetTitle(main), GetScale(point));
     }
 
     public static CaptureTarget ForCurrent(CaptureMode mode)
@@ -34,7 +34,8 @@ internal sealed record CaptureTarget(PixelRect Area, string? WindowTitle)
         GetCursorPos(out var cursor);
         var window = GetForegroundWindow();
         var area = mode == CaptureMode.ActiveWindow && !IsOwn(window) ? GetWindowArea(window) : null;
-        return new CaptureTarget(area ?? FindScreen(new PixelPoint(cursor.X, cursor.Y)), IsOwn(window) ? null : GetTitle(window));
+        var place = area is { } a ? new PixelPoint(a.X + a.Width / 2, a.Y + a.Height / 2) : new PixelPoint(cursor.X, cursor.Y);
+        return new CaptureTarget(area ?? FindScreen(place), IsOwn(window) ? null : GetTitle(window), GetScale(place));
     }
 
     private static nint FindMainWindow(nint clicked)
@@ -71,6 +72,13 @@ internal sealed record CaptureTarget(PixelRect Area, string? WindowTitle)
         var monitor = MonitorFromPoint(new POINT { X = point.X, Y = point.Y }, MONITOR_DEFAULTTONEAREST);
         var info = new MONITORINFO { Size = Marshal.SizeOf<MONITORINFO>() };
         return GetMonitorInfo(monitor, ref info) ? ToArea(info.Monitor) : throw new Win32Exception("Het scherm is niet gevonden.");
+    }
+
+    private static double GetScale(PixelPoint point)
+    {
+        const int effectiveDpi = 0;
+        var monitor = MonitorFromPoint(new POINT { X = point.X, Y = point.Y }, MONITOR_DEFAULTTONEAREST);
+        return GetDpiForMonitor(monitor, effectiveDpi, out var dpi, out _) == 0 ? dpi / 96.0 : 1;
     }
 
     private static PixelRect ToArea(RECT rect) => PixelRect.FromEdges(rect.Left, rect.Top, rect.Right, rect.Bottom);

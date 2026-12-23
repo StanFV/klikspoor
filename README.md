@@ -4,7 +4,7 @@ Probeer het in je browser: https://stanfv.github.io/klikspoor/
 
 Klikspoor is een Windows-programma dat tijdens het klikken screenshots maakt en die omzet in een bewerkbaar stappenplan. Alles blijft op je eigen computer: geen account, geen cloud en geen netwerkverkeer.
 
-Deze versie is in aanbouw. Fase 0 is klaar: de projectopzet en de huisstijl.
+Deze versie is in ontwikkeling. Fase 0 en 1 zijn klaar: de huisstijl en de opnamekern. Je kunt opnemen en de beelden bekijken, maar nog niet bewerken of exporteren.
 
 ## Bouwen
 
@@ -16,6 +16,15 @@ dotnet test Klikspoor.sln
 dotnet run --project src/Klikspoor.App
 ```
 
+## Opslag en privacy
+
+Opnames staan in `%LOCALAPPDATA%\Klikspoor.Open\Guides`, met per opname een map met `guide.json` en de originele PNG-bestanden. De beelden tonen alles wat op het aangeklikte scherm stond. Klikspoor legt geen toetsaanslagen vast en maakt geen netwerkverbinding.
+
+## Beperkingen
+
+- Van programma's die als administrator draaien, ontvangt Klikspoor geen klikken.
+- Klikspoor gebruikt een muishook. In een programma zonder digitale handtekening kan beveiligingssoftware daarvoor waarschuwen.
+
 ## Mappen
 
 - `src/`: het programma.
@@ -24,6 +33,6 @@ dotnet run --project src/Klikspoor.App
 
 ## Licentie
 
-De code valt onder de [MIT-licentie](LICENSE).
+De code valt onder de [MIT-licentie](LICENSE). Het programma gebruikt CommunityToolkit.Mvvm (MIT) en de tests gebruiken xUnit (Apache 2.0).
 
 Atkinson Hyperlegible Next valt onder de SIL Open Font License. Zie `src/Klikspoor.App/Fonts/OFL.txt`.

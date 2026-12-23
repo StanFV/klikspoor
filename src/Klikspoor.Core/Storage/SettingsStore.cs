@@ -6,9 +6,6 @@ namespace Klikspoor.Core.Storage;
 
 public sealed class SettingsStore(string path)
 {
-    public static string DefaultPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Klikspoor", "settings.json");
-
     /// <summary>Returns the default settings when the file is missing or damaged.</summary>
     public AppSettings Load()
     {
