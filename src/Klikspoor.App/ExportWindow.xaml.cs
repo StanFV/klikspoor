@@ -73,6 +73,19 @@ public partial class ExportWindow : Window
         }
     }
 
+    private void OnNewTemplate(object sender, RoutedEventArgs e) => EditTemplate(isNew: true);
+
+    private void OnEditTemplate(object sender, RoutedEventArgs e) => EditTemplate(isNew: false);
+
+    private void EditTemplate(bool isNew)
+    {
+        var before = viewModel.Choice?.Template;
+        var editor = viewModel.CreateTemplateEditor(isNew);
+        new TemplateWindow(editor) { Owner = this }.ShowDialog();
+        // After deleting, the template is gone from the list and the style of Klikspoor is chosen.
+        viewModel.ReloadTemplates(editor.Saved ?? before);
+    }
+
     private void OnOpenResult(object sender, RoutedEventArgs e) =>
         Start(new ProcessStartInfo(viewModel.ResultPath!) { UseShellExecute = true });
 

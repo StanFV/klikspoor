@@ -11,19 +11,31 @@
     </Window.Resources>
     <StackPanel Margin="32">
         <TextBlock Style="{StaticResource TekstKop}" Text="Exporteren" Margin="0,0,0,16" />
+        <TextBlock Style="{StaticResource TekstLabel}" Text="Sjabloon" Margin="0,0,0,6" />
+        <DockPanel IsEnabled="{Binding IsIdle}" Margin="0,0,0,16">
+            <Button DockPanel.Dock="Right" Style="{StaticResource KnopTweede}" Padding="16,0" Margin="8,0,0,0" Content="Nieuw sjabloon" Click="OnNewTemplate" />
+            <Button DockPanel.Dock="Right" Style="{StaticResource KnopTweede}" Padding="16,0" Margin="8,0,0,0" Content="Aanpassen" Click="OnEditTemplate" ToolTip="Pas het gekozen sjabloon aan"
+                    Visibility="{Binding IsOwnTemplate, Converter={StaticResource WhenTrue}}" />
+            <ComboBox Style="{StaticResource KeuzeLijst}" ItemsSource="{Binding Choices}" SelectedItem="{Binding Choice}" AutomationProperties.Name="Sjabloon" />
+        </DockPanel>
         <UniformGrid Columns="2" Margin="-4" IsEnabled="{Binding IsIdle}">
             <RadioButton Style="{StaticResource Optie}" Margin="4" GroupName="Format" Content="PDF" Tag="Om te delen of te printen" IsChecked="{Binding Format, Converter={StaticResource Equals}, ConverterParameter={x:Static vm:ExportFormat.Pdf}}" />
             <RadioButton Style="{StaticResource Optie}" Margin="4" GroupName="Format" Content="Word" Tag="Om verder te bewerken" IsChecked="{Binding Format, Converter={StaticResource Equals}, ConverterParameter={x:Static vm:ExportFormat.Word}}" />
             <RadioButton Style="{StaticResource Optie}" Margin="4" GroupName="Format" Content="HTML" Tag="Eén bestand voor de browser" IsChecked="{Binding Format, Converter={StaticResource Equals}, ConverterParameter={x:Static vm:ExportFormat.Html}}" />
             <RadioButton Style="{StaticResource Optie}" Margin="4" GroupName="Format" Content="PNG" Tag="Een map met de afbeeldingen" IsChecked="{Binding Format, Converter={StaticResource Equals}, ConverterParameter={x:Static vm:ExportFormat.Images}}" />
         </UniformGrid>
-        <DockPanel Margin="0,14,0,0" LastChildFill="False">
-            <TextBlock Style="{StaticResource TekstLabel}" Text="Vermeld &quot;Gemaakt met Klikspoor&quot;" VerticalAlignment="Center" />
+        <DockPanel Margin="0,10,0,0" LastChildFill="False" IsEnabled="{Binding HasPages}">
+            <CheckBox DockPanel.Dock="Left" Style="{StaticResource Schakelaar}" IsChecked="{Binding ShowsCover}" AutomationProperties.Name="Voorblad" />
+            <TextBlock DockPanel.Dock="Left" Style="{StaticResource TekstLabel}" Text="Voorblad" VerticalAlignment="Center" Margin="10,0,0,0" />
+            <TextBlock Style="{StaticResource TekstLabel}" DockPanel.Dock="Right" Text="Vermeld &quot;Gemaakt met Klikspoor&quot;" VerticalAlignment="Center" Margin="10,0,0,0" />
             <CheckBox DockPanel.Dock="Right" Style="{StaticResource Schakelaar}" IsChecked="{Binding ShowsCredit}" AutomationProperties.Name="Vermeld Gemaakt met Klikspoor" />
         </DockPanel>
         <TextBlock Style="{StaticResource TekstFout}" Text="Vul in de editor een titel in om te kunnen exporteren." Margin="0,10,0,0"
                    Visibility="{Binding MissesTitle, Converter={StaticResource WhenTrue}}" />
-        <Button Style="{StaticResource KnopHoofd}" Content="Exporteren" Command="{Binding ExportCommand}" IsDefault="True" HorizontalAlignment="Left" MinWidth="140" Margin="0,16,0,0" />
+        <DockPanel Margin="0,14,0,0" LastChildFill="False">
+            <Button Style="{StaticResource KnopHoofd}" Content="Exporteren" Command="{Binding ExportCommand}" IsDefault="True" MinWidth="140" />
+            <Button DockPanel.Dock="Right" Style="{StaticResource KnopRustig}" Content="Sluiten" IsCancel="True" />
+        </DockPanel>
 
         <Border Height="1" Background="{StaticResource LijnBrush}" Margin="0,24,0,20" />
         <TextBlock Style="{StaticResource TekstLabel}" Text="Kopiëren om te plakken in Word, Outlook of Teams" Margin="0,0,0,10" />
@@ -49,6 +61,5 @@
                 </DockPanel>
             </Border>
         </Grid>
-        <Button Style="{StaticResource KnopRustig}" Content="Sluiten" IsCancel="True" HorizontalAlignment="Right" Margin="0,16,0,0" />
     </StackPanel>
 </Window>

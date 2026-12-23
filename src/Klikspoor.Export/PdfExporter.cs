@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.IO;
 using Klikspoor.Core.Storage;
@@ -12,10 +13,13 @@ namespace Klikspoor.Export;
 /// <summary>Draws the pages of the style guide: a line that connects the steps, also from page to page.</summary>
 public static class PdfExporter
 {
-    static PdfExporter() => GlobalFontSettings.FontResolver ??= new FontResolver();
+    private static readonly FontResolver Resolver = new();
+
+    static PdfExporter() => GlobalFontSettings.FontResolver ??= Resolver;
 
     public static void Save(ExportDocument document, string path)
     {
+        Resolver.Add(document.Style.Font);
         using var pdf = new PdfDocument();
         pdf.Info.Title = document.Title;
         pdf.Info.Creator = "Klikspoor";
@@ -39,9 +43,9 @@ public static class PdfExporter
     /// <summary>Only possible afterwards, when the number of pages is known.</summary>
     private static void AddPageNumbers(PdfDocument pdf, ExportStyle style)
     {
-        var font = PageWriter.CreateFont(FontResolver.Regular, 14);
+        var font = PageWriter.CreateFont(style.Font, 14);
         var brush = PageWriter.CreateBrush(style.Caption);
-        for (var i = 0; i < pdf.PageCount; i++)
+        for (var i = style.ShowsCover ? 1 : 0; i < pdf.PageCount; i++)
         {
             using var graphics = XGraphics.FromPdfPage(pdf.Pages[i], XGraphicsPdfPageOptions.Append);
             graphics.DrawString(
@@ -77,9 +81,9 @@ public static class PdfExporter
 
         private readonly PdfDocument pdf;
         private readonly ExportDocument source;
-        private readonly XFont stepFont = CreateFont(FontResolver.Bold, 21);
-        private readonly XFont bodyFont = CreateFont(FontResolver.Regular, 16);
-        private readonly XFont numberFont = CreateFont(FontResolver.Bold, 16);
+        private readonly XFont stepFont;
+        private readonly XFont bodyFont;
+        private readonly XFont numberFont;
         private readonly XBrush night;
         private readonly byte[] mark;
         private readonly List<double> stops = [];
@@ -87,16 +91,21 @@ public static class PdfExporter
         private XGraphics graphics = null!;
         private double y;
         private double? lineStart;
+        private bool hasIntroduction;
 
         public PageWriter(PdfDocument pdf, ExportDocument source)
         {
             this.pdf = pdf;
             this.source = source;
+            stepFont = CreateFont(source.Style.Font, 21, isBold: true);
+            bodyFont = CreateFont(source.Style.Font, 16);
+            numberFont = CreateFont(source.Style.Font, 16, isBold: true);
             night = CreateBrush(source.Style.Palette.Night);
             mark = source.Style.ShowsCredit ? Mark.CreatePng(source.Style, 160) : [];
         }
 
-        public static XFont CreateFont(string name, double pixels) => new(name, pixels * Pixel);
+        public static XFont CreateFont(ExportFont font, double pixels, bool isBold = false) =>
+            new(font.Name, pixels * Pixel, isBold ? XFontStyleEx.Bold : XFontStyleEx.Regular);
 
         public static XBrush CreateBrush(MediaColor color) => new XSolidBrush(ToColor(color));
 
@@ -108,15 +117,98 @@ public static class PdfExporter
 
         public void WriteAll()
         {
+            if (source.Style.ShowsCover)
+            {
+                WriteCover();
+                AddPage(isFirst: false);
+                y = ContentTop;
+                if (hasIntroduction)
+                {
+                    WriteIntroduction();
+                }
+            }
+            else
+            {
+                WriteHeading();
+            }
+
+            foreach (var step in source.Steps)
+            {
+                WriteStep(step, isLast: step == source.Steps[^1]);
+            }
+        }
+
+        private void WriteCover()
+        {
+            var cover = new Cover(source);
+            var page = pdf.AddPage();
+            page.Size = PageSize.A4;
+            graphics = XGraphics.FromPdfPage(page);
+            if (source.Style.Logo is { } logo)
+            {
+                var (width, height) = logo.Fit(Cover.LogoWidth * Pixel, Cover.LogoHeight * Pixel);
+                DrawLogo(logo, Left, Cover.LogoTop * Pixel + (Cover.LogoHeight * Pixel - height) / 2, width, height);
+            }
+
+            graphics.DrawRectangle(night, 0, cover.Top * Pixel, page.Width.Point, (Cover.Bottom - cover.Top) * Pixel);
+            var titleFont = CreateFont(source.Style.Font, cover.TitleSize, isBold: true);
+            var lines = Wrap(source.Title, titleFont, Cover.TextWidth * Pixel);
+            var lineHeight = cover.TitleSize * 1.15 * Pixel;
+            y = (Cover.Bottom - Cover.Padding) * Pixel - lines.Count * lineHeight;
+            foreach (var line in lines)
+            {
+                DrawLine(line, titleFont, Left, lineHeight, CreateBrush(source.Style.Palette.White));
+            }
+
+            y = (Cover.Bottom + Cover.Padding) * Pixel;
+            var introFont = CreateFont(source.Style.Font, 18);
+            foreach (var paragraph in cover.HoldsIntroduction ? ExportDocument.SplitLines(source.Introduction) : [])
+            {
+                foreach (var line in Wrap(paragraph, introFont, Cover.TextWidth * Pixel))
+                {
+                    DrawLine(line, introFont, Left, 27 * Pixel);
+                }
+
+                y += 6 * Pixel;
+            }
+
+            y = FooterTop - 2 * BodyHeight;
+            DrawLine(cover.StepsText, CreateFont(source.Style.Font, 16, isBold: true), Left, BodyHeight);
+            DrawLine(cover.DateText, bodyFont, Left, BodyHeight, CreateBrush(source.Style.Caption));
+            graphics.Dispose();
+            hasIntroduction = !cover.HoldsIntroduction;
+        }
+
+        private void DrawLogo(ExportLogo logo, double left, double top, double width, double height)
+        {
+            using var stream = new MemoryStream(logo.Png);
+            using var image = XImage.FromStream(stream);
+            graphics.DrawImage(image, left, top, width, height);
+        }
+
+        private void WriteHeading()
+        {
             AddPage(isFirst: true);
-            var titleFont = CreateFont(FontResolver.Bold, 36);
+            var titleFont = CreateFont(source.Style.Font, 36, isBold: true);
             y = Top;
+            if (source.Style.Logo is { } logo)
+            {
+                var (width, height) = logo.Fit(240 * Pixel, 48 * Pixel);
+                DrawLogo(logo, Left, y, width, height);
+                y += height + 24 * Pixel;
+            }
+
             foreach (var line in Wrap(source.Title, titleFont, Right - Left))
             {
                 DrawLine(line, titleFont, Left, 44 * Pixel);
             }
 
             y += Space;
+            WriteIntroduction();
+        }
+
+        private void WriteIntroduction()
+        {
             foreach (var paragraph in ExportDocument.SplitLines(source.Introduction))
             {
                 WriteText(Wrap(paragraph, bodyFont, Right - Left), Left);
@@ -124,10 +216,6 @@ public static class PdfExporter
             }
 
             y += StepSpace;
-            foreach (var step in source.Steps)
-            {
-                WriteStep(step, isLast: step == source.Steps[^1]);
-            }
         }
 
         private void WriteStep(ExportStep step, bool isLast)
@@ -196,9 +284,9 @@ public static class PdfExporter
             }
         }
 
-        private void DrawLine(string text, XFont font, double left, double height)
+        private void DrawLine(string text, XFont font, double left, double height, XBrush? brush = null)
         {
-            graphics.DrawString(text, font, night, new XRect(left, y, Right - left, height), XStringFormats.CenterLeft);
+            graphics.DrawString(text, font, brush ?? night, new XRect(left, y, Right - left, height), XStringFormats.CenterLeft);
             y += height;
         }
 
@@ -216,7 +304,7 @@ public static class PdfExporter
             graphics.DrawEllipse(
                 new XPen(ToColor(source.Style.Palette.Night), StopLine), CreateBrush(source.Style.Palette.White),
                 Left + inside, top + inside, StopSize - StopLine, StopSize - StopLine);
-            graphics.DrawString(number.ToString(CultureInfo.InvariantCulture), number > 99 ? CreateFont(FontResolver.Bold, 11) : numberFont, night,
+            graphics.DrawString(number.ToString(CultureInfo.InvariantCulture), number > 99 ? CreateFont(source.Style.Font, 11, isBold: true) : numberFont, night,
                 new XRect(Left, top, StopSize, StopSize), XStringFormats.Center);
         }
 
@@ -268,8 +356,16 @@ public static class PdfExporter
             graphics = XGraphics.FromPdfPage(page);
             if (!isFirst)
             {
-                var font = CreateFont(FontResolver.Bold, 18);
-                var title = Wrap(source.Title, font, Right - Left);
+                var font = CreateFont(source.Style.Font, 18, isBold: true);
+                var room = Right - Left;
+                if (source.Style.Logo is { } logo)
+                {
+                    var (width, height) = logo.Fit(160 * Pixel, 32 * Pixel);
+                    DrawLogo(logo, Right - width, Top + (27 * Pixel - height) / 2, width, height);
+                    room -= width + 24 * Pixel;
+                }
+
+                var title = Wrap(source.Title, font, room);
                 graphics.DrawString(title.Count > 1 ? title[0] + "..." : title[0], font, night, new XRect(Left, Top, Right - Left, 27 * Pixel), XStringFormats.CenterLeft);
             }
 
@@ -279,7 +375,7 @@ public static class PdfExporter
                 using var image = XImage.FromStream(stream);
                 var size = 20 * Pixel;
                 graphics.DrawImage(image, Left, FooterTop + (FooterHeight - size) / 2, size, size);
-                graphics.DrawString(ExportStyle.Credit, CreateFont(FontResolver.Regular, 14), CreateBrush(source.Style.Caption),
+                graphics.DrawString(ExportStyle.Credit, CreateFont(source.Style.Font, 14), CreateBrush(source.Style.Caption),
                     new XRect(Left + 28 * Pixel, FooterTop, 300, FooterHeight), XStringFormats.CenterLeft);
             }
         }
@@ -332,15 +428,17 @@ public static class PdfExporter
         private static XColor ToColor(MediaColor color) => XColor.FromArgb(color.R, color.G, color.B);
     }
 
-    /// <summary>Gives PDFsharp the supplied fonts, so the PDF looks the same on every computer.</summary>
+    /// <summary>Gives PDFsharp the font files, so the PDF looks the same on every computer.</summary>
     private sealed class FontResolver : IFontResolver
     {
-        public const string Regular = "AtkinsonHyperlegibleNext-Regular";
-        public const string Bold = "AtkinsonHyperlegibleNext-Bold";
+        private const string BoldEnd = "#bold";
+        private readonly ConcurrentDictionary<string, ExportFont> fonts = new();
 
-        public FontResolverInfo ResolveTypeface(string familyName, bool isBold, bool isItalic) =>
-            new(familyName == Bold ? Bold : Regular);
+        public void Add(ExportFont font) => fonts[font.Name] = font;
 
-        public byte[] GetFont(string faceName) => ExportDocument.GetFont(faceName);
+        public FontResolverInfo ResolveTypeface(string familyName, bool isBold, bool isItalic) => new(isBold ? familyName + BoldEnd : familyName);
+
+        public byte[] GetFont(string faceName) =>
+            faceName.EndsWith(BoldEnd) ? fonts[faceName[..^BoldEnd.Length]].Bold : fonts[faceName].Regular;
     }
 }

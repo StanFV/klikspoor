@@ -29,6 +29,7 @@ public partial class MainWindow : Window
     private const double SideMargin = 48;
 
     private readonly GuideStore store;
+    private readonly TemplateStore templates;
     private readonly RenderPalette palette;
     private readonly MainViewModel viewModel;
     private EditorWindow? editorWindow;
@@ -46,6 +47,7 @@ public partial class MainWindow : Window
     public MainWindow(AppFolders folders)
     {
         store = new GuideStore(folders.Guides);
+        templates = new TemplateStore(folders.Templates);
         InitializeComponent();
         Width = Math.Min(Width, SystemParameters.WorkArea.Width);
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
@@ -157,7 +159,7 @@ public partial class MainWindow : Window
         editor = new EditorViewModel(guide, store, palette);
         editor.RecordRequested += OnRecordRequested;
         editorWindow = new EditorWindow(
-            editor, new ExportStyle(palette, (Color)FindResource("LijnBeeldColor"), (Color)FindResource("SchemerColor")), viewModel.Settings);
+            editor, new ExportStyle(palette, (Color)FindResource("LijnBeeldColor"), (Color)FindResource("SchemerColor")), viewModel.Settings, templates);
         editorWindow.Closed += async (_, _) =>
         {
             editor = null;

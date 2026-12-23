@@ -551,6 +551,70 @@
     </Setter>
   </Style>
 
+  <!-- Keuzelijst -->
+  <Geometry x:Key="IcoonOmlaag">M4,7 L10,13 L16,7</Geometry>
+  <Style x:Key="KeuzeLijstRij" TargetType="ComboBoxItem">
+    <Setter Property="Foreground" Value="{StaticResource NachtBrush}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ComboBoxItem">
+          <Border x:Name="Vlak" MinHeight="44" Padding="10,0" CornerRadius="{StaticResource RadiusKnop}" Background="Transparent">
+            <DockPanel>
+              <Path x:Name="Vink" DockPanel.Dock="Right" Style="{StaticResource Icoon}" Width="18" Height="18" Margin="16,0,0,0" Stretch="Uniform" StrokeThickness="2"
+                    Stroke="{StaticResource NachtBrush}" Data="{StaticResource IcoonGelukt}" Visibility="Collapsed" />
+              <ContentPresenter VerticalAlignment="Center" />
+            </DockPanel>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Vlak" Property="Background" Value="{StaticResource NevelDiepBrush}" /></Trigger>
+            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Vink" Property="Visibility" Value="Visible" /></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="KeuzeLijst" TargetType="ComboBox">
+    <Setter Property="FontFamily" Value="{StaticResource KlikspoorFont}" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="Foreground" Value="{StaticResource NachtBrush}" />
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="MaxDropDownHeight" Value="320" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource KlikspoorFocus}" />
+    <Setter Property="ItemContainerStyle" Value="{StaticResource KeuzeLijstRij}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ComboBox">
+          <Grid>
+            <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+              <ToggleButton.Template>
+                <ControlTemplate TargetType="ToggleButton">
+                  <Border x:Name="Rand" CornerRadius="{StaticResource RadiusKnop}" BorderThickness="1.5" BorderBrush="{StaticResource VeldrandBrush}" Background="{StaticResource WitBrush}">
+                    <Path Style="{StaticResource Icoon}" Width="20" Height="20" StrokeThickness="2" HorizontalAlignment="Right" Margin="0,0,10,0" Stroke="{StaticResource NachtBrush}" Data="{StaticResource IcoonOmlaag}" />
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Rand" Property="Background" Value="{StaticResource NevelBrush}" /></Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </ToggleButton.Template>
+            </ToggleButton>
+            <ContentPresenter Margin="12,0,40,0" VerticalAlignment="Center" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" />
+            <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom" VerticalOffset="4" IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False">
+              <Border MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}" Padding="4" CornerRadius="{StaticResource RadiusPaneel}"
+                      BorderThickness="1" BorderBrush="{StaticResource VeldrandBrush}" Background="{StaticResource WitBrush}">
+                <ScrollViewer><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" /></ScrollViewer>
+              </Border>
+            </Popup>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{StaticResource UitTekstBrush}" /></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <!-- Menu -->
   <Style x:Key="Menu" TargetType="ContextMenu">
     <Setter Property="FontFamily" Value="{StaticResource KlikspoorFont}" />

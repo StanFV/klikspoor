@@ -20,3 +20,6 @@ dotnet run --project src/Klikspoor.App
 - Geen netwerkverkeer, geen toetsaanslagen vastleggen en geen elementnamen, venstertitels of beelden in logs.
 - Meld de licentie van een nieuw pakket voordat je het toevoegt. PDFsharp blijft op 6.2.4 (daarna AGPL) en WiX op 5.0.2 (daarna betaald).
 - Commit per afgerond onderdeel, zonder Claude als auteur of co-auteur. Push alleen op verzoek.
+- Een eigen exportsjabloon heeft een naam, logo, accentkleur, tekstkleur en lettertype (`ExportTemplate`). De zachtere kleuren volgen uit de tekstkleur in `ExportStyle.Apply`. Klikspoor zelf is geen opgeslagen sjabloon.
+- Alleen Atkinson Hyperlegible Next reist mee in HTML. Een ander lettertype gaat daar op naam, want de licentie verbiedt meesturen vaak.
+- De maten van het voorblad staan in `Cover` en gelden voor PDF en Word.

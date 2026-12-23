@@ -3,20 +3,12 @@ using System.Text;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Xml;
+using Klikspoor.Core.Editing;
 using Klikspoor.Core.Model;
 using Klikspoor.Core.Rendering;
 using Klikspoor.Core.Storage;
 
 namespace Klikspoor.Export;
-
-/// <summary>The look of an export.</summary>
-/// <param name="ImageBorder">The thin line around every screenshot.</param>
-/// <param name="Caption">The text at the bottom of a page.</param>
-/// <param name="ShowsCredit">Whether the page says that it was made with Klikspoor.</param>
-public sealed record ExportStyle(RenderPalette Palette, Color ImageBorder, Color Caption, bool ShowsCredit = true)
-{
-    internal const string Credit = "Gemaakt met Klikspoor";
-}
 
 /// <summary>The finished picture and texts of a step. Nothing else from the recording goes into an export.</summary>
 public sealed record ExportStep(int Number, string Title, string Description, byte[] Png, int Width, int Height)
@@ -25,7 +17,7 @@ public sealed record ExportStep(int Number, string Title, string Description, by
 }
 
 /// <summary>Every export uses this same document, so all of them show exactly the same pictures.</summary>
-public sealed record ExportDocument(string Title, string Introduction, IReadOnlyList<ExportStep> Steps, ExportStyle Style)
+public sealed record ExportDocument(string Title, string Introduction, IReadOnlyList<ExportStep> Steps, ExportStyle Style, DateTimeOffset ModifiedAt)
 {
     // Sharp on paper at the full text width, without very large files.
     private const int MaximumImageWidth = 1920;
@@ -38,12 +30,29 @@ public sealed record ExportDocument(string Title, string Introduction, IReadOnly
         {
             cancellation.ThrowIfCancellationRequested();
             var original = StepRenderer.LoadImage(store.GetImagePath(guide.Id, step.ImageFileName));
-            var image = StepRenderer.Render(original, step, style.Palette, MaximumImageWidth);
+            var image = StepRenderer.Render(original, FitTexts(step, style), style.Palette, MaximumImageWidth);
             steps.Add(new ExportStep(steps.Count + 1, Clean(step.Title), Clean(step.Description), EncodePng(image), image.PixelWidth, image.PixelHeight));
             progress?.Report(steps.Count);
         }
 
-        return new ExportDocument(Clean(guide.Title), Clean(guide.Introduction), steps, style);
+        return new ExportDocument(Clean(guide.Title), Clean(guide.Introduction), steps, style, guide.ModifiedAt);
+    }
+
+    /// <summary>A label in the image was measured with the font of the app. Another font needs more or less room.</summary>
+    public static Step FitTexts(Step step, ExportStyle style)
+    {
+        if (style.Font.IsSupplied || step.Annotations.All(a => a.Type != AnnotationType.Text))
+        {
+            return step;
+        }
+
+        var copy = GuideHistory.Copy(step);
+        foreach (var annotation in copy.Annotations.Where(a => a.Type == AnnotationType.Text))
+        {
+            StepRenderer.UpdateTextWidth(annotation, style.Palette.Font);
+        }
+
+        return copy;
     }
 
     internal static IEnumerable<string> SplitLines(string text) =>
@@ -117,11 +126,11 @@ internal static class Mark
         return ExportDocument.EncodePng(BitmapSource.Create(1, 1, 96, 96, PixelFormats.Bgr24, null, new[] { night.B, night.G, night.R }, 3));
     }
 
-    public static int CountTitleLines(string title, FontFamily font, double size, double width)
+    public static int CountLines(string title, FontFamily font, double size, double width, bool isBold)
     {
         var text = new FormattedText(
             title, System.Globalization.CultureInfo.InvariantCulture, System.Windows.FlowDirection.LeftToRight,
-            new Typeface(font, System.Windows.FontStyles.Normal, System.Windows.FontWeights.Bold, System.Windows.FontStretches.Normal),
+            new Typeface(font, System.Windows.FontStyles.Normal, isBold ? System.Windows.FontWeights.Bold : System.Windows.FontWeights.Normal, System.Windows.FontStretches.Normal),
             size, Brushes.Black, 1);
         var oneLine = text.Height;
         text.MaxTextWidth = width;
@@ -134,10 +143,10 @@ internal static class Mark
         var visual = new DrawingVisual();
         using (var context = visual.RenderOpen())
         {
-            context.DrawRectangle(new SolidColorBrush(style.Palette.White), null, new System.Windows.Rect(0, 0, pixels, pixels));
+            context.DrawRectangle(new SolidColorBrush(style.CreditPalette.White), null, new System.Windows.Rect(0, 0, pixels, pixels));
             context.PushTransform(new ScaleTransform(pixels / 48.0, pixels / 48.0));
-            var night = new Pen(new SolidColorBrush(style.Palette.Night), 6) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-            var click = new SolidColorBrush(style.Palette.Click);
+            var night = new Pen(new SolidColorBrush(style.CreditPalette.Night), 6) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+            var click = new SolidColorBrush(style.CreditPalette.Click);
             context.DrawGeometry(null, night, Geometry.Parse("M12,6 V42 M12,29 L34,7"));
             context.DrawLine(new Pen(click, 6), new System.Windows.Point(24, 24), new System.Windows.Point(31.7, 31.7));
             context.DrawEllipse(null, new Pen(click, 5), new System.Windows.Point(35.5, 35.5), 5.5, 5.5);

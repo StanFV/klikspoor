@@ -17,6 +17,11 @@ public sealed record AppSettings
 
     /// <summary>Whether exports say that they were made with Klikspoor.</summary>
     public bool ShowsCredit { get; init; } = true;
+
+    public bool ShowsCover { get; init; } = true;
+
+    /// <summary>The export template that was used last. Null means the style of Klikspoor.</summary>
+    public Guid? TemplateId { get; init; }
 }
 
 public enum CaptureMode

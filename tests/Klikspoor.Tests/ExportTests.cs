@@ -11,6 +11,7 @@ using Klikspoor.Core.Model;
 using Klikspoor.Core.Storage;
 using Klikspoor.Export;
 using PdfSharp.Pdf.IO;
+using Color = System.Windows.Media.Color;
 
 namespace Klikspoor.Tests;
 
@@ -191,6 +192,92 @@ public sealed class ExportTests : IDisposable
     [InlineData("con", "Handleiding")]
     [InlineData("nul.txt", "Handleiding")]
     public void MakesASafeFileName(string title, string expected) => Assert.Equal(expected, FileNames.FromTitle(title));
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheCoverAddsOnePageWithoutANumber(bool hasLogo)
+    {
+        var look = hasLogo ? Look.Apply(OwnTemplate, null, CreateLogo()) : Look;
+        PdfExporter.Save(ExportDocument.Create(guide, store, look with { ShowsCover = false }), PathTo("a.pdf"));
+        var document = ExportDocument.Create(guide, store, look with { ShowsCover = true });
+        PdfExporter.Save(document, PathTo("b.pdf"));
+        using var without = PdfReader.Open(PathTo("a.pdf"), PdfDocumentOpenMode.Import);
+        using var with = PdfReader.Open(PathTo("b.pdf"), PdfDocumentOpenMode.Import);
+        // The cover takes the title and introduction from the first page, so the steps can need a page less.
+        Assert.InRange(with.PageCount, without.PageCount, without.PageCount + 1);
+
+        WordExporter.Save(document, PathTo("b.docx"));
+        using var word = WordprocessingDocument.Open(PathTo("b.docx"), false);
+        Assert.Empty(new OpenXmlValidator().Validate(word).Select(e => $"{e.Path?.XPath}: {e.Description}"));
+        var sections = word.MainDocumentPart!.Document!.Descendants<SectionProperties>().ToList();
+        Assert.Equal(2, sections.Count);
+        Assert.Empty(sections[0].Elements<FooterReference>());
+        Assert.NotEmpty(sections[1].Elements<FooterReference>());
+        Assert.Equal(hasLogo, word.MainDocumentPart.HeaderParts.Single().ImageParts.Any());
+
+        var html = HtmlExporter.CreatePage(document);
+        Assert.Contains("<section class=\"cover\">", html);
+        Assert.Single(Regex.Matches(html, "Tweede regel"));
+        Assert.Contains("3 stappen", html);
+    }
+
+    [Fact]
+    public void AVeryLongIntroductionMovesToTheFirstPageWithSteps()
+    {
+        guide.Introduction = string.Join('\n', Enumerable.Repeat("Een regel met genoeg woorden om de hele breedte van de bladzijde te vullen en nog wat meer", 30));
+        var document = ExportDocument.Create(guide, store, Look with { ShowsCover = true });
+
+        PdfExporter.Save(document, PathTo("a.pdf"));
+        WordExporter.Save(document, PathTo("a.docx"));
+
+        using var word = WordprocessingDocument.Open(PathTo("a.docx"), false);
+        var section = word.MainDocumentPart!.Document!.Descendants<SectionProperties>().First();
+        Assert.All(word.MainDocumentPart.Document.Descendants<Text>().Where(t => t.Text.StartsWith("Een regel")), t => Assert.True(t.IsAfter(section)));
+    }
+
+    [Fact]
+    public void ATemplateChangesTheAccentTheColoursAndTheFont()
+    {
+        var font = ExportFont.Find("Arial")!;
+        Assert.Contains("Arial", ExportFont.ListInstalled());
+        Assert.Null(ExportFont.Find("Dit lettertype bestaat niet"));
+        guide.Steps[0].ClickPosition = new PixelPoint(600, 350);
+        var look = Look.Apply(OwnTemplate, font, CreateLogo()) with { ShowsCover = true };
+        var document = ExportDocument.Create(guide, store, look);
+        PdfExporter.Save(document, PathTo("a.pdf"));
+        WordExporter.Save(document, PathTo("a.docx"));
+        var html = HtmlExporter.CreatePage(document);
+
+        Assert.Contains("#0B5D3B", html);
+        Assert.Contains($"'{font.Name}'", html);
+        Assert.DoesNotContain("@font-face", html);
+        Assert.Contains(font.Name.Replace(" ", ""), Encoding.Latin1.GetString(File.ReadAllBytes(PathTo("a.pdf"))).Replace("#20", ""));
+        using var word = WordprocessingDocument.Open(PathTo("a.docx"), false);
+        Assert.Contains(font.Name, word.MainDocumentPart!.StyleDefinitionsPart!.Styles!.OuterXml);
+        Assert.Contains(Color.FromRgb(0x00, 0x66, 0xFF), ReadColors(document.Steps[0].Png));
+        Assert.DoesNotContain(Colors.Red, ReadColors(document.Steps[0].Png));
+    }
+
+    private static readonly ExportTemplate OwnTemplate = new() { Name = "Eigen", Accent = "#0066FF", Text = "#0B5D3B" };
+
+    private static byte[] CreateLogo()
+    {
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(BitmapSource.Create(4, 2, 96, 96, PixelFormats.Bgr24, null, new byte[24], 12)));
+        using var stream = new MemoryStream();
+        encoder.Save(stream);
+        return stream.ToArray();
+    }
+
+    private static HashSet<Color> ReadColors(byte[] png)
+    {
+        var image = new FormatConvertedBitmap(BitmapFrame.Create(new MemoryStream(png), BitmapCreateOptions.None, BitmapCacheOption.OnLoad), PixelFormats.Bgr24, null, 0);
+        var stride = image.PixelWidth * 3;
+        var pixels = new byte[stride * image.PixelHeight];
+        image.CopyPixels(pixels, stride, 0);
+        return Enumerable.Range(0, pixels.Length / 3).Select(i => Color.FromRgb(pixels[i * 3 + 2], pixels[i * 3 + 1], pixels[i * 3])).ToHashSet();
+    }
 
     private ExportDocument Create() => ExportDocument.Create(guide, store, Look);
 

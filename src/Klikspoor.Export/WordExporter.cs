@@ -15,7 +15,6 @@ namespace Klikspoor.Export;
 /// </summary>
 public static class WordExporter
 {
-    private const string FontName = "Atkinson Hyperlegible Next";
     private const int Twip = 15; // One pixel of the style guide.
     private const long Emu = 9525;
     private const int Side = 60 * Twip;
@@ -48,30 +47,159 @@ public static class WordExporter
         main.AddNewPart<StyleDefinitionsPart>().Styles = CreateStyles(source.Style);
         main.AddNewPart<NumberingDefinitionsPart>().Numbering = CreateNumbering();
         main.AddNewPart<FontTablePart>().Fonts = new Fonts(new Font(
-            new AltName { Val = "Segoe UI" }, new FontFamily { Val = FontFamilyValues.Swiss }, new Pitch { Val = FontPitchValues.Variable }) { Name = FontName });
+            new AltName { Val = "Segoe UI" }, new FontFamily { Val = FontFamilyValues.Swiss }, new Pitch { Val = FontPitchValues.Variable }) { Name = source.Style.Font.Name });
 
-        var body = new Body(CreateParagraph("Title", source.Title));
-        foreach (var line in ExportDocument.SplitLines(source.Introduction))
+        var body = new Body();
+        var cover = source.Style.ShowsCover ? new Cover(source) : null;
+        if (cover is not null)
         {
-            body.Append(CreateParagraph("Normal", line));
+            AddCover(body, main, source, cover);
+        }
+        else
+        {
+            if (source.Style.Logo is { } logo)
+            {
+                body.Append(CreateLogo(logo, AddImage(main, logo.Png, main.GetIdOfPart), 240, 48, JustificationValues.Left, after: 24));
+            }
+
+            body.Append(CreateParagraph("Title", source.Title));
         }
 
-        body.Append(new Paragraph(new ParagraphProperties(new SpacingBetweenLines { After = "0", Line = "300", LineRule = LineSpacingRuleValues.Exact })));
+        if (cover is not { HoldsIntroduction: true })
+        {
+            AddIntroduction(body, source, "Normal");
+            body.Append(CreateSpace(300));
+        }
+
         var stopImage = AddImage(main, Mark.CreateStop(source.Style), main.GetIdOfPart);
         body.Append(CreateSteps(source, main, stopImage, AddImage(main, Mark.CreateLine(source.Style), main.GetIdOfPart)));
 
         var header = main.AddNewPart<HeaderPart>();
-        header.Header = new Header(CreateParagraph("Header", source.Title));
+        header.Header = new Header(CreateHeader(header, source));
         body.Append(new Paragraph(new ParagraphProperties(new SpacingBetweenLines { After = "0", Line = "20", LineRule = LineSpacingRuleValues.Exact })));
-        body.Append(new SectionProperties(
+        var section = new SectionProperties(
             new HeaderReference { Type = HeaderFooterValues.Default, Id = main.GetIdOfPart(header) },
             new FooterReference { Type = HeaderFooterValues.Default, Id = AddFooter(main, source.Style) },
             new FooterReference { Type = HeaderFooterValues.First, Id = AddFooter(main, source.Style) },
-            new PageSize { Width = 11906, Height = 16838 },
-            new PageMargin { Top = 100 * Twip, Bottom = 82 * Twip, Left = Side, Right = Side, Header = 50 * Twip, Footer = 40 * Twip, Gutter = 0 },
+            CreatePageSize(),
+            CreatePageMargin());
+        if (cover is null)
+        {
             // The first page has the large title instead of the header.
-            new TitlePage()));
+            section.Append(new TitlePage());
+        }
+
+        body.Append(section);
         main.Document = new Document(body);
+    }
+
+    private static PageSize CreatePageSize() => new() { Width = 11906, Height = 16838 };
+
+    private static PageMargin CreatePageMargin() =>
+        new() { Top = 100 * Twip, Bottom = 82 * Twip, Left = Side, Right = Side, Header = 50 * Twip, Footer = 40 * Twip, Gutter = 0 };
+
+    private static Paragraph CreateSpace(int height) =>
+        new(new ParagraphProperties(new SpacingBetweenLines { After = "0", Line = height.ToString(), LineRule = LineSpacingRuleValues.Exact }));
+
+    private static void AddIntroduction(Body body, ExportDocument source, string style)
+    {
+        foreach (var line in ExportDocument.SplitLines(source.Introduction))
+        {
+            body.Append(CreateParagraph(style, line));
+        }
+    }
+
+    /// <summary>
+    /// A section of its own, so the cover has no header and footer. The dark area is a picture behind the text
+    /// that reaches the edges of the page. A cell of a fixed height puts the title at the bottom of it.
+    /// </summary>
+    private static void AddCover(Body body, MainDocumentPart main, ExportDocument source, Cover cover)
+    {
+        const double pageWidth = 794;
+        const double firstLine = 2;
+        var area = CreateBehindText(AddImage(main, Mark.CreateLine(source.Style), main.GetIdOfPart), 8000, 0, cover.Top, pageWidth, Cover.Bottom - cover.Top, isOnPage: true);
+        var anchor = CreateSpace((int)(firstLine * Twip));
+        anchor.Append(new Run(area));
+        body.Append(anchor);
+
+        var height = Cover.Bottom - Cover.Padding - Cover.LogoTop - firstLine;
+        if (source.Style.Logo is { } logo)
+        {
+            var paragraph = CreateLogo(logo, AddImage(main, logo.Png, main.GetIdOfPart), Cover.LogoWidth, Cover.LogoHeight, JustificationValues.Left, after: 0);
+            paragraph.ParagraphProperties!.SpacingBetweenLines = new SpacingBetweenLines
+            {
+                After = "0", Line = ((int)(Cover.LogoHeight * Twip)).ToString(), LineRule = LineSpacingRuleValues.AtLeast,
+            };
+            body.Append(paragraph);
+            height -= Cover.LogoHeight;
+        }
+
+        var title = CreateParagraph("Title", source.Title);
+        title.ParagraphProperties!.SpacingBetweenLines = new SpacingBetweenLines { After = "0" };
+        title.GetFirstChild<Run>()!.RunProperties = new RunProperties(
+            new Color { Val = Hex(source.Style.Palette.White) }, new FontSize { Val = ((int)Math.Round(cover.TitleSize * 1.5)).ToString() });
+        var cell = CreateCell((int)Cover.TextWidth * Twip, null, title);
+        cell.TableCellProperties!.Append(new TableCellVerticalAlignment { Val = TableVerticalAlignmentValues.Bottom });
+        body.Append(new Table(
+            new TableProperties(
+                new TableWidth { Width = ((int)Cover.TextWidth * Twip).ToString(), Type = TableWidthUnitValues.Dxa },
+                new TableLayout { Type = TableLayoutValues.Fixed },
+                new TableCellMarginDefault(
+                    new TableCellLeftMargin { Width = 0, Type = TableWidthValues.Dxa }, new TableCellRightMargin { Width = 0, Type = TableWidthValues.Dxa })),
+            new TableGrid(new GridColumn { Width = ((int)Cover.TextWidth * Twip).ToString() }),
+            new TableRow(new TableRowProperties(new TableRowHeight { Val = (uint)(height * Twip), HeightType = HeightRuleValues.AtLeast }), cell)));
+        body.Append(CreateSpace((int)(2 * Cover.Padding * Twip)));
+        if (cover.HoldsIntroduction)
+        {
+            AddIntroduction(body, source, "Inleiding");
+        }
+
+        var steps = CreateParagraph("Normal", cover.StepsText);
+        steps.ParagraphProperties!.SpacingBetweenLines = new SpacingBetweenLines { Before = "240", After = "0" };
+        steps.GetFirstChild<Run>()!.RunProperties = new RunProperties(new Bold());
+        body.Append(steps, CreateParagraph("Footer", cover.DateText));
+        body.Append(new Paragraph(new ParagraphProperties(
+            new SpacingBetweenLines { After = "0", Line = "20", LineRule = LineSpacingRuleValues.Exact },
+            new SectionProperties(
+                new SectionType { Val = SectionMarkValues.NextPage },
+                CreatePageSize(),
+                new PageMargin { Top = (int)(Cover.LogoTop * Twip), Bottom = 48 * Twip, Left = Side, Right = Side, Header = 40 * Twip, Footer = 40 * Twip, Gutter = 0 }))));
+    }
+
+    private static Paragraph CreateHeader(HeaderPart part, ExportDocument source)
+    {
+        if (source.Style.Logo is not { } logo)
+        {
+            return CreateParagraph("Header", source.Title);
+        }
+
+        // The title stays on one line, so it never runs into the logo.
+        var room = 674 - logo.Fit(160, 32).Width - 24;
+        var title = source.Title;
+        while (title.Length > 1 && Mark.CountLines(title, source.Style.Palette.Font, 18, room, isBold: true) > 1)
+        {
+            title = title.TrimEnd('.')[..^1].TrimEnd() + "...";
+            if (title.Length <= 4)
+            {
+                break;
+            }
+        }
+
+        var paragraph = CreateParagraph("Header", title);
+        paragraph.ParagraphProperties!.Tabs = new Tabs(new TabStop { Val = TabStopValues.Right, Position = 674 * Twip });
+        paragraph.ParagraphProperties.TextAlignment = new TextAlignment { Val = VerticalTextAlignmentValues.Center };
+        var (width, height) = logo.Fit(160, 32);
+        paragraph.Append(new Run(new TabChar()), new Run(CreateInline(AddImage(part, logo.Png, part.GetIdOfPart), 9100, "Logo", "Logo", width, height, null)));
+        return paragraph;
+    }
+
+    private static Paragraph CreateLogo(ExportLogo logo, string relationId, double maximumWidth, double maximumHeight, JustificationValues side, int after)
+    {
+        var (width, height) = logo.Fit(maximumWidth, maximumHeight);
+        return new Paragraph(
+            new ParagraphProperties(
+                new SpacingBetweenLines { After = (after * Twip).ToString(), Line = "240", LineRule = LineSpacingRuleValues.Auto }, new Justification { Val = side }),
+            new Run(CreateInline(relationId, 9200, "Logo", "Logo", width, height, null)));
     }
 
     private static Table CreateSteps(ExportDocument source, MainDocumentPart main, string stopImage, string lineImage)
@@ -93,7 +221,7 @@ public static class WordExporter
                     new ParagraphStyleId { Val = "Stap" }, new KeepNext(),
                     new NumberingProperties(new NumberingLevelReference { Val = 0 }, new NumberingId { Val = 1 })),
                 new Run(CreateBehindText(stopImage, (uint)(1000 + step.Number), 0, 0, StopPixels, StopPixels)));
-            var extraLines = isLast ? 0 : Mark.CountTitleLines(step.Title, source.Style.Palette.Font, TitlePixels, ImageWidth) - 1;
+            var extraLines = isLast ? 0 : Mark.CountLines(step.Title, source.Style.Palette.Font, TitlePixels, ImageWidth, isBold: true) - 1;
             if (extraLines > 0)
             {
                 // A title of more lines makes the row higher than the stop. This piece closes the line below it.
@@ -180,7 +308,12 @@ public static class WordExporter
 
     private static string AddImage(OpenXmlPart owner, byte[] png, Func<OpenXmlPart, string> getId)
     {
-        var part = owner is MainDocumentPart main ? main.AddImagePart(ImagePartType.Png) : ((FooterPart)owner).AddImagePart(ImagePartType.Png);
+        var part = owner switch
+        {
+            MainDocumentPart main => main.AddImagePart(ImagePartType.Png),
+            HeaderPart header => header.AddImagePart(ImagePartType.Png),
+            _ => ((FooterPart)owner).AddImagePart(ImagePartType.Png),
+        };
         using var image = new MemoryStream(png);
         part.FeedData(image);
         return getId(part);
@@ -214,13 +347,13 @@ public static class WordExporter
     }
 
     /// <summary>The stop lies behind its number, so the number itself stays ordinary text.</summary>
-    private static Drawing CreateBehindText(string relationId, uint id, double left, double top, double width, double height)
+    private static Drawing CreateBehindText(string relationId, uint id, double left, double top, double width, double height, bool isOnPage = false)
     {
         long cx = (long)(width * Emu), cy = (long)(height * Emu);
         return new Drawing(new DW.Anchor(
             new DW.SimplePosition { X = 0, Y = 0 },
-            new DW.HorizontalPosition(new DW.PositionOffset(((long)(left * Emu)).ToString())) { RelativeFrom = DW.HorizontalRelativePositionValues.Column },
-            new DW.VerticalPosition(new DW.PositionOffset(((long)(top * Emu)).ToString())) { RelativeFrom = DW.VerticalRelativePositionValues.Paragraph },
+            new DW.HorizontalPosition(new DW.PositionOffset(((long)(left * Emu)).ToString())) { RelativeFrom = isOnPage ? DW.HorizontalRelativePositionValues.Page : DW.HorizontalRelativePositionValues.Column },
+            new DW.VerticalPosition(new DW.PositionOffset(((long)(top * Emu)).ToString())) { RelativeFrom = isOnPage ? DW.VerticalRelativePositionValues.Page : DW.VerticalRelativePositionValues.Paragraph },
             new DW.Extent { Cx = cx, Cy = cy },
             new DW.EffectExtent { LeftEdge = 0, TopEdge = 0, RightEdge = 0, BottomEdge = 0 },
             new DW.WrapNone(),
@@ -229,7 +362,7 @@ public static class WordExporter
             CreateGraphic(relationId, id, "Lijn", cx, cy, null))
         {
             DistanceFromTop = 0, DistanceFromBottom = 0, DistanceFromLeft = 0, DistanceFromRight = 0,
-            SimplePos = false, RelativeHeight = 0, BehindDoc = true, Locked = false, LayoutInCell = true, AllowOverlap = true,
+            SimplePos = false, RelativeHeight = 0, BehindDoc = true, Locked = false, LayoutInCell = !isOnPage, AllowOverlap = true,
         });
     }
 
@@ -254,12 +387,15 @@ public static class WordExporter
     private static Styles CreateStyles(ExportStyle style) => new(
         new DocDefaults(
             new RunPropertiesDefault(new RunPropertiesBaseStyle(
-                new RunFonts { Ascii = FontName, HighAnsi = FontName, EastAsia = FontName, ComplexScript = FontName },
+                new RunFonts { Ascii = style.Font.Name, HighAnsi = style.Font.Name, EastAsia = style.Font.Name, ComplexScript = style.Font.Name },
                 new Color { Val = Hex(style.Palette.Night) }, new FontSize { Val = "24" }, new Languages { Val = "nl-NL" })),
             new ParagraphPropertiesDefault(new ParagraphPropertiesBaseStyle(
                 new SpacingBetweenLines { After = "120", Line = "300", LineRule = LineSpacingRuleValues.Auto }))),
         new Style(new StyleName { Val = "Normal" }, new PrimaryStyle()) { Type = StyleValues.Paragraph, StyleId = "Normal", Default = true },
         CreateStyle("Title", "Title", new SpacingBetweenLines { After = "200", Line = "240", LineRule = LineSpacingRuleValues.Auto }, null, "54"),
+        new Style(
+            new StyleName { Val = "Inleiding" }, new BasedOn { Val = "Normal" }, new PrimaryStyle(), new StyleRunProperties(new FontSize { Val = "27" }))
+        { Type = StyleValues.Paragraph, StyleId = "Inleiding", CustomStyle = true },
         CreateStyle("Heading1", "heading 1", new SpacingBetweenLines { After = "0", Line = "240", LineRule = LineSpacingRuleValues.Auto }, new OutlineLevel { Val = 0 }, "32"),
         CreateStyle("Header", "header", new SpacingBetweenLines { After = "0", Line = "240", LineRule = LineSpacingRuleValues.Auto }, null, "27"),
         CreateStyle("Stap", "Stapnummer", new SpacingBetweenLines { Before = "105", After = "0", Line = "300", LineRule = LineSpacingRuleValues.Exact }, null, "24"),

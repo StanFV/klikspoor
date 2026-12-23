@@ -4,7 +4,7 @@ Probeer het in je browser: https://stanfv.github.io/klikspoor/
 
 Klikspoor is een Windows-programma dat tijdens het klikken screenshots maakt en die omzet in een bewerkbaar stappenplan. Alles blijft op je eigen computer: geen account, geen cloud en geen netwerkverkeer.
 
-Deze versie is in ontwikkeling. Fase 0 tot en met 4 zijn klaar: je kunt opnemen, bewerken en exporteren. Het nieuwe startscherm en eigen sjablonen volgen nog.
+Deze versie is in ontwikkeling. Fase 0 tot en met 5 zijn klaar: je kunt opnemen, bewerken en exporteren, ook met een eigen sjabloon. De installatie en de handleiding volgen nog.
 
 ## Bouwen
 

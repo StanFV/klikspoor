@@ -3,13 +3,13 @@ using System.IO;
 using System.Net;
 using System.Text;
 using System.Windows.Media;
+using Klikspoor.Core.Rendering;
 using Klikspoor.Core.Storage;
 
 namespace Klikspoor.Export;
 
 public static class HtmlExporter
 {
-    private const string Fonts = "'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif";
 
     /// <summary>One file with the images and fonts inside. It loads nothing from the internet and contains no script.</summary>
     public static void Save(ExportDocument document, string path) =>
@@ -19,6 +19,8 @@ public static class HtmlExporter
     {
         var style = document.Style;
         var night = Hex(style.Palette.Night);
+        var white = Hex(style.Palette.White);
+        var fonts = Fonts(style.Font);
         var html = new StringBuilder();
         html.Append($$"""
             <!DOCTYPE html>
@@ -29,29 +31,54 @@ public static class HtmlExporter
             <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'">
             <title>{{Encode(document.Title)}}</title>
             <style>
-            /* Atkinson Hyperlegible Next, SIL Open Font License 1.1 */
-            @font-face { font-family: 'Atkinson Hyperlegible Next'; font-weight: 400; src: url(data:font/ttf;base64,{{Font("Regular")}}) format("truetype"); }
-            @font-face { font-family: 'Atkinson Hyperlegible Next'; font-weight: 700; src: url(data:font/ttf;base64,{{Font("Bold")}}) format("truetype"); }
-            body { margin: 0 auto; padding: 48px 24px; max-width: 860px; background: {{Hex(style.Palette.White)}}; color: {{night}}; font: 17px/1.5 {{Fonts}}; }
+            {{FontFaces(style.Font)}}
+            body { margin: 0; background: {{white}}; color: {{night}}; font: 17px/1.5 {{fonts}}; }
+            main, .logo, .title, .about { box-sizing: border-box; margin: 0 auto; padding: 0 24px; max-width: 908px; }
+            main { padding: 48px 24px; }
+            .logo { padding: 32px 24px; }
+            main .logo { margin: 0; padding: 0 0 24px; }
+            .logo img { width: auto; height: auto; max-width: 300px; max-height: 72px; margin: 0; border: 0; }
+            .title { display: flex; min-height: 300px; align-items: flex-end; padding: 48px 24px; }
+            .title h1 { margin: 0; font-size: 48px; }
+            .block { background: {{night}}; color: {{white}}; }
+            .about { padding: 40px 24px 0; font-size: 18px; }
+            .about .date { color: {{Hex(style.Caption)}}; }
+            .cover + main { padding-top: 8px; }
             h1 { margin: 0 0 16px; font-size: 40px; line-height: 1.15; overflow-wrap: anywhere; }
             p { margin: 0 0 8px; overflow-wrap: anywhere; }
             ol { margin: 44px 0 0; padding: 0; list-style: none; }
             li { position: relative; padding: 0 0 36px 58px; }
             li::before { content: ""; position: absolute; left: 14px; top: 17px; bottom: -17px; width: 6px; background: {{night}}; }
             li:last-child::before { display: none; }
-            li > b { position: absolute; left: 0; top: 0; box-sizing: border-box; min-width: 34px; height: 34px; border: 5px solid {{night}}; border-radius: 17px; background: {{Hex(style.Palette.White)}}; font-size: 16px; line-height: 24px; text-align: center; }
+            li > b { position: absolute; left: 0; top: 0; box-sizing: border-box; min-width: 34px; height: 34px; border: 5px solid {{night}}; border-radius: 17px; background: {{white}}; font-size: 16px; line-height: 24px; text-align: center; }
             h2 { margin: 0 0 8px; font-size: 22px; line-height: 34px; overflow-wrap: anywhere; }
             img { display: block; box-sizing: border-box; width: 100%; height: auto; margin-top: 12px; border: 1px solid {{Hex(style.ImageBorder)}}; }
             footer { margin-top: 48px; color: {{Hex(style.Caption)}}; font-size: 15px; }
-            @page { size: A4; margin: 16mm; @bottom-right { content: "Pagina " counter(page) " van " counter(pages); font: 10pt {{Fonts}}; color: {{Hex(style.Caption)}}; } }
-            @media print { body { padding: 0; max-width: none; } li { break-inside: avoid; } img { max-height: 200mm; width: auto; max-width: 100%; } * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+            @page { size: A4; margin: 16mm; @bottom-right { content: "Pagina " counter(page) " van " counter(pages); font: 10pt {{fonts}}; color: {{Hex(style.Caption)}}; } }
+            {{(style.ShowsCover ? PrintedCover : "")}}
+            @media print { main, .cover + main { padding: 0; max-width: none; } li { break-inside: avoid; } img { max-height: 200mm; width: auto; max-width: 100%; } * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
             </style>
             </head>
             <body>
-            <h1>{{Encode(document.Title)}}</h1>
 
             """);
-        AppendParagraphs(html, document.Introduction, "");
+        if (style.ShowsCover)
+        {
+            var cover = new Cover(document);
+            html.Append("<section class=\"cover\">\n");
+            AppendLogo(html, style.Logo);
+            html.Append($"<div class=\"block\"><div class=\"title\"><h1>{Encode(document.Title)}</h1></div></div>\n<div class=\"about\">\n");
+            AppendParagraphs(html, document.Introduction, "");
+            html.Append($"<p><strong>{cover.StepsText}</strong></p>\n<p class=\"date\">{cover.DateText}</p>\n</div>\n</section>\n<main>\n");
+        }
+        else
+        {
+            html.Append("<main>\n");
+            AppendLogo(html, style.Logo);
+            html.Append($"<h1>{Encode(document.Title)}</h1>\n");
+            AppendParagraphs(html, document.Introduction, "");
+        }
+
         html.Append("<ol>\n");
         foreach (var step in document.Steps)
         {
@@ -66,14 +93,14 @@ public static class HtmlExporter
             html.Append($"<footer>{ExportStyle.Credit}</footer>\n");
         }
 
-        return html.Append("</body>\n</html>\n").ToString();
+        return html.Append("</main>\n</body>\n</html>\n").ToString();
     }
 
     /// <summary>Simpler HTML for pasting: Word and Outlook only understand styles on the elements themselves.</summary>
     public static string CreateFragment(ExportDocument document)
     {
         var palette = document.Style.Palette;
-        var font = $"font-family:{Fonts};color:{Hex(palette.Night)}";
+        var font = $"font-family:{Fonts(document.Style.Font)};color:{Hex(palette.Night)}";
         var html = new StringBuilder($"<h1 style=\"{font};font-size:22pt\">{Encode(document.Title)}</h1>");
         AppendParagraphs(html, document.Introduction, $" style=\"{font};font-size:12pt\"");
         foreach (var step in document.Steps)
@@ -124,9 +151,37 @@ public static class HtmlExporter
     }
 
     internal static string Hex(Color color) =>
-        string.Create(CultureInfo.InvariantCulture, $"#{color.R:X2}{color.G:X2}{color.B:X2}");
+        ColorTools.ToText(color);
 
-    private static string Font(string weight) => Convert.ToBase64String(ExportDocument.GetFont($"AtkinsonHyperlegibleNext-{weight}"));
+    /// <summary>On paper the cover fills the first page to its edges and has no page number.</summary>
+    private const string PrintedCover = """
+        @page :first { margin: 0; @bottom-right { content: none; } }
+            @media print { .cover { break-after: page; } .logo { padding: 16mm; } .title { min-height: 118mm; padding: 13mm 16mm; } .about { padding: 13mm 16mm; } }
+        """;
+
+    private static string Fonts(ExportFont font) => $"'{Encode(font.Name.Replace("'", "").Replace("\\", ""))}', 'Segoe UI', sans-serif";
+
+    /// <summary>The licence of other fonts often forbids a copy inside a web page. The reader then needs the font too, or sees Segoe UI.</summary>
+    private static string FontFaces(ExportFont font)
+    {
+        if (!font.IsSupplied)
+        {
+            return "";
+        }
+
+        string Face(int weight, byte[] file) =>
+            $"@font-face {{ font-family: '{font.Name}'; font-weight: {weight}; src: url(data:font/ttf;base64,{Convert.ToBase64String(file)}) format(\"truetype\"); }}";
+        return $"/* {font.Name}, SIL Open Font License 1.1 */\n{Face(400, font.Regular)}\n{Face(700, font.Bold)}";
+    }
+
+    private static void AppendLogo(StringBuilder html, ExportLogo? logo)
+    {
+        if (logo is not null)
+        {
+            var (width, height) = logo.Fit(Cover.LogoWidth, Cover.LogoHeight);
+            html.Append($"<div class=\"logo\"><img src=\"data:image/png;base64,{Convert.ToBase64String(logo.Png)}\" width=\"{width:0}\" height=\"{height:0}\" alt=\"Logo\"></div>\n");
+        }
+    }
 
     private static void AppendParagraphs(StringBuilder html, string text, string attributes)
     {

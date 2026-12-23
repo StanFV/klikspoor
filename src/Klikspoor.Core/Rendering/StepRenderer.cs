@@ -208,7 +208,7 @@ public static class StepRenderer
         context.DrawEllipse(CreateBrush(palette.White), null, centre, radius + border, radius + border);
         context.DrawEllipse(CreateBrush(palette.Click), null, centre, radius, radius);
         // Two or more digits still have to fit.
-        var number = CreateText(text, area.Width * (text.Length > 2 ? 0.4 : 0.55), palette.White, palette.Font);
+        var number = CreateText(text, area.Width * (text.Length > 2 ? 0.4 : 0.55), palette.OnClick, palette.Font);
         context.DrawText(number, centre - new Vector(number.Width / 2, number.Height / 2));
     }
 
