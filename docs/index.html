@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klikspoor: klik de route één keer voor</title>
+<meta name="description" content="Klikspoor maakt screenshots terwijl je klikt en zet er een stappenplan van klaar. Lokaal op je eigen Windows-computer.">
+<meta name="theme-color" content="#2A1338">
+<link rel="icon" href="icoon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body>
+<a class="skip" href="#proberen">Direct naar het voorbeeld</a>
+
+<header class="hero">
+  <nav class="top" aria-label="Hoofdmenu">
+    <a class="logo" href="#" aria-label="Klikspoor, naar boven">
+      <svg viewBox="0 0 48 48" width="36" height="36" fill="none" aria-hidden="true"><path d="M12 6V42M12 29L34 7" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M24 24L31.7 31.7" stroke="#FF5A92" stroke-width="6"/><circle cx="35.5" cy="35.5" r="5.5" stroke="#FF5A92" stroke-width="5"/></svg>
+      <span>klikspoor</span>
+    </a>
+    <div class="top-links">
+      <a href="#zo-werkt-het">Zo werkt het</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#downloaden">Downloaden</a>
+    </div>
+  </nav>
+  <div class="hero-text">
+    <h1>Klik de route één keer voor</h1>
+    <p>Klikspoor legt elke klik vast en zet er een stappenplan van klaar.</p>
+    <a class="knop hoofd groot" href="#proberen"><i class="stip" aria-hidden="true"></i>Probeer het hier</a>
+  </div>
+  <svg class="route" viewBox="0 0 820 420" fill="none" aria-hidden="true">
+    <path class="zijspoor" d="M280 260L475 65Q497 43 528 43H820" />
+    <path class="spoor" pathLength="1" d="M60 480L306 234Q328 212 359 212H820" />
+    <g class="halte" style="--t:.9s"><circle cx="410" cy="212" r="21"/></g>
+    <g class="halte" style="--t:1.1s"><circle cx="530" cy="212" r="21"/></g>
+    <g class="klik" style="--t:1.35s">
+      <circle class="golf" cx="680" cy="212" r="72"/>
+      <circle class="ring" cx="680" cy="212" r="48"/>
+      <path class="pijl" d="M672 190V234L683 224L692 244L701 240L692 221H707Z"/>
+    </g>
+  </svg>
+</header>
+
+<main>
+  <section class="proberen" id="proberen" aria-labelledby="h-proberen">
+    <div class="kop">
+      <h2 id="h-proberen">Neem zelf een stappenplan op</h2>
+      <p>Dit is een nagemaakt portaal. Start de opname, vraag verlof aan en klik daarna op Stoppen.</p>
+    </div>
+
+    <div class="podium">
+      <div class="venster" id="venster">
+        <div class="portaal" id="portaal">
+          <div class="pnav">
+            <strong>HR-portaal</strong>
+            <button type="button" data-ga="start" data-naam="Start">Start</button>
+            <button type="button" data-ga="verlof" data-naam="Verlof">Verlof</button>
+            <button type="button" data-ga="declaraties" data-naam="Declaraties">Declaraties</button>
+            <span>Sanne de Wit</span>
+          </div>
+          <div class="pinhoud" id="pinhoud"></div>
+        </div>
+        <div class="gordijn" id="gordijn">
+          <button type="button" class="knop hoofd groot" id="start"><i class="stip" aria-hidden="true"></i>Opname starten</button>
+        </div>
+      </div>
+
+      <div class="balk" id="balk" role="group" aria-label="Opnamebalk" hidden>
+        <div class="balk-tekst" aria-live="polite"><strong id="balk-titel">Klaar om op te nemen</strong><span id="balk-sub">Klik ergens in het portaal</span></div>
+        <svg class="balk-lijn" id="balk-lijn" viewBox="0 0 170 40" aria-hidden="true"></svg>
+        <div class="balk-knoppen">
+          <button type="button" class="vlak" id="terug" title="Laatste stap verwijderen" aria-label="Laatste stap verwijderen" disabled><svg viewBox="0 0 20 20" width="20" height="20"><path d="M7 4L3 8L7 12M3 8H12A5 5 0 0 1 12 17H9"/></svg></button>
+          <button type="button" class="vlak" id="pauze" title="Pauze" aria-label="Pauze" aria-pressed="false"><svg viewBox="0 0 20 20" width="20" height="20"><path class="vol" d="M5 4h4v12H5zM11 4h4v12h-4z"/></svg></button>
+          <button type="button" class="knop hoofd" id="stop" disabled><i class="blok" aria-hidden="true"></i>Stoppen</button>
+        </div>
+      </div>
+      <p class="tip" id="tip" hidden></p>
+    </div>
+
+    <div class="resultaat" id="resultaat" tabindex="-1" hidden>
+      <div class="resultaat-kop">
+        <h3 id="resultaat-titel">Je stappenplan staat klaar</h3>
+        <div class="opties">
+          <div class="keuze" role="radiogroup" aria-label="Klikmarkering">
+            <label><input type="radio" name="vorm" value="kader" checked><span>Kader</span></label>
+            <label><input type="radio" name="vorm" value="ring"><span>Ring</span></label>
+            <label><input type="radio" name="vorm" value="nummer"><span>Nummer</span></label>
+          </div>
+          <label class="schakelaar"><input type="checkbox" id="zoom"><i aria-hidden="true"></i>Zoom op klik</label>
+          <button type="button" class="knop tweede" id="opnieuw">Opnieuw opnemen</button>
+        </div>
+      </div>
+      <ol class="plan" id="plan"></ol>
+    </div>
+  </section>
+
+  <section class="werk" id="zo-werkt-het" aria-labelledby="h-werk">
+    <h2 id="h-werk">Van klikken naar handleiding</h2>
+    <div class="lijn" id="lijn">
+      <div class="lijn-vol" id="lijn-vol"></div>
+
+      <article class="stap">
+        <span class="nr" aria-hidden="true">1</span>
+        <div>
+          <h3>Opnemen</h3>
+          <p>Klik door een website of programma. Bij elke klik legt Klikspoor een screenshot vast, met de naam van de knop als titel. De opnamebalk blijft in beeld, maar komt nooit op een screenshot.</p>
+        </div>
+        <div class="toets" aria-label="Sneltoets Ctrl, Alt en R"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>R</kbd></div>
+      </article>
+
+      <article class="stap">
+        <span class="nr" aria-hidden="true">2</span>
+        <div>
+          <h3>Bijwerken</h3>
+          <p>Pas teksten aan, zoom in en zet er een pijl of nummer bij. Gevoelige gegevens maak je onleesbaar met blur. Probeer het: sleep over het personeelskaartje.</p>
+          <div class="blur-knoppen">
+            <button type="button" class="knop tweede" id="blur-naam">Blur de naam</button>
+            <button type="button" class="knop rustig" id="blur-leeg" disabled>Begin opnieuw</button>
+          </div>
+        </div>
+        <figure class="blur">
+          <canvas id="blur" width="840" height="480" role="img" aria-label="Voorbeeldkaart met een naam, personeelsnummer en adres. Sleep om een deel te blurren."></canvas>
+          <figcaption id="blur-uitleg">De blur verandert de pixels zelf. Niemand haalt hem er later af.</figcaption>
+        </figure>
+      </article>
+
+      <article class="stap">
+        <span class="nr" aria-hidden="true">3</span>
+        <div>
+          <h3>Delen</h3>
+          <p id="formaat-tekst" aria-live="polite">Een PDF met genummerde stappen, klaar om te delen of te printen.</p>
+          <div class="keuze" role="radiogroup" aria-label="Bestand">
+            <label><input type="radio" name="formaat" value="pdf" checked><span>PDF</span></label>
+            <label><input type="radio" name="formaat" value="word"><span>Word</span></label>
+            <label><input type="radio" name="formaat" value="html"><span>HTML</span></label>
+            <label><input type="radio" name="formaat" value="png"><span>PNG</span></label>
+          </div>
+        </div>
+        <div class="blad" id="blad" data-formaat="pdf" aria-hidden="true">
+          <div class="vel"><b></b><i class="r"></i><i class="a"></i><b></b><i class="r"></i><i class="a"></i></div>
+          <span class="ext" id="ext">.pdf</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="privacy" id="privacy" aria-labelledby="h-privacy">
+    <div class="privacy-in">
+      <h2 id="h-privacy">Alles blijft op je eigen computer</h2>
+      <ul>
+        <li><strong>Geen account en geen cloud.</strong> Klikspoor maakt geen verbinding met internet.</li>
+        <li><strong>Geen toetsaanslagen.</strong> Klikspoor legt klikken vast, niet wat je typt. Tekst die op je scherm staat, komt wel in beeld.</li>
+        <li><strong>Wachtwoordvelden worden geblurd</strong> als Windows ze herkent. Controleer je beelden toch altijd voordat je ze deelt.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="download" id="downloaden" aria-labelledby="h-download">
+    <h2 id="h-download">Klikspoor is onderweg</h2>
+    <p>De nieuwe versie is nog in aanbouw. Op GitHub zie je hoe ver die is. Zodra de eerste uitgave klaar is, vind je daar ook de download voor Windows 11.</p>
+    <a class="knop hoofd groot" href="https://github.com/StanFV/klikspoor">Bekijk op GitHub</a>
+    <svg class="eind" viewBox="0 0 600 60" fill="none" aria-hidden="true"><path d="M0 30H420" /><path class="stippel" d="M420 30H560"/><circle cx="120" cy="30" r="13"/><circle cx="270" cy="30" r="13"/><circle class="nu" cx="420" cy="30" r="17"/><circle class="leeg" cx="570" cy="30" r="13"/></svg>
+  </section>
+</main>
+
+<footer>
+  <span>Gemaakt voor iedereen die iets twee keer moet uitleggen.</span>
+  <span>Deze pagina gebruikt geen cookies en geen trackers. Lettertype: <a href="fonts/OFL.txt">Atkinson Hyperlegible Next</a>.</span>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>

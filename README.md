@@ -18,7 +18,7 @@ dotnet run --project src/Klikspoor.App
 
 - `src/`: het programma.
 - `klikspoor-design/`: de huisstijl met voorbeeldschermen.
-- `site/`: de webpagina.
+- `docs/`: de webpagina voor GitHub Pages, zonder externe bestanden. Open `docs/index.html` om hem te bekijken.
 
 ## Lettertype
 
