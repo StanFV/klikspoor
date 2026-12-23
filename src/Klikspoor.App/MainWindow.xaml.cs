@@ -2,9 +2,12 @@ using System.ComponentModel;
 using System.IO;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Klikspoor.App.ViewModels;
 using Klikspoor.Capture;
 using Klikspoor.Core.Model;
@@ -19,8 +22,13 @@ public partial class MainWindow : Window
     private const int StartStopId = 1;
     private const int PauseId = 2;
     private const int ScreenshotId = 3;
+    private const double LowWindow = 700;
+    private const double TitleBarHeight = 36;
+    private const double MinimumCard = 280;
+    private const double CardGap = 20;
+    private const double SideMargin = 48;
 
-    private readonly GuideStore store = new(AppFolders.Guides);
+    private readonly GuideStore store;
     private readonly RenderPalette palette;
     private readonly MainViewModel viewModel;
     private EditorWindow? editorWindow;
@@ -31,13 +39,23 @@ public partial class MainWindow : Window
     private bool isChangingSettings;
 
     public MainWindow()
+        : this(AppFolders.Standard)
     {
+    }
+
+    public MainWindow(AppFolders folders)
+    {
+        store = new GuideStore(folders.Guides);
         InitializeComponent();
+        Width = Math.Min(Width, SystemParameters.WorkArea.Width);
+        Height = Math.Min(Height, SystemParameters.WorkArea.Height);
         var white = (Color)FindResource("WitColor");
         palette = new RenderPalette((Color)FindResource("KlikColor"), (Color)FindResource("NachtColor"), white, (FontFamily)FindResource("KlikspoorFont"));
-        viewModel = new MainViewModel(store, new SettingsViewModel(new SettingsStore(AppFolders.SettingsFile)));
+        viewModel = new MainViewModel(store, new SettingsViewModel(new SettingsStore(folders.SettingsFile)));
         viewModel.Recorded += OnRecorded;
-        Loaded += async (_, _) => await viewModel.RefreshGuidesAsync();
+        viewModel.Library.Failed += message => viewModel.Error = message;
+        viewModel.Library.Shown += () => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, UpdateCards);
+        Loaded += async (_, _) => await viewModel.Library.RefreshAsync();
         viewModel.PropertyChanged += OnViewModelChanged;
         viewModel.ClickCaptured += ShowRing;
         viewModel.Settings.Changed += RegisterHotkeys;
@@ -146,7 +164,7 @@ public partial class MainWindow : Window
             editorWindow = null;
             Show();
             Activate();
-            await viewModel.RefreshGuidesAsync();
+            await viewModel.Library.RefreshAsync(select: guide.Id);
         };
 
         // After a recording, the bar closes first and then shows this window.
@@ -169,34 +187,173 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>Smaller windows get a lower header, a shorter route and fewer cards beside each other.</summary>
+    private void OnSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        var isLow = ActualHeight < LowWindow;
+        Hero.Height = (isLow ? 200 : 308) - TitleBarHeight;
+        HeroText.Margin = new Thickness(48, isLow ? 4 : 25, 0, 0);
+        HeroTitle.FontSize = isLow ? 32 : 44;
+        HeroSubtitle.FontSize = isLow ? 16 : 18;
+        HeroActions.Margin = new Thickness(0, isLow ? 14 : 27, 0, 0);
+    }
+
+    private void OnListScrolled(object sender, ScrollChangedEventArgs e) => UpdateCards();
+
+    /// <summary>Divides the width over cards of at least 280 wide and loads the images of the cards in and around the visible part.</summary>
+    private void UpdateCards()
+    {
+        if (FindChild<UniformGrid>(GuideList) is not { } grid || FindChild<ScrollViewer>(GuideList) is not { ViewportHeight: > 0 } viewer)
+        {
+            return;
+        }
+
+        // The scroll bar stands in the margin of the window. The last card already has a gap of its own.
+        var margin = SideMargin - CardGap - (viewer.ActualWidth - viewer.ViewportWidth);
+        grid.Margin = grid.Margin with { Right = margin };
+        viewer.UpdateLayout();
+        grid.Columns = Math.Max(1, (int)(grid.ActualWidth / (MinimumCard + CardGap)));
+        foreach (var card in viewModel.Library.Guides)
+        {
+            if (GuideList.ItemContainerGenerator.ContainerFromItem(card) is ListBoxItem { IsLoaded: true } item)
+            {
+                var top = item.TranslatePoint(default, GuideList).Y;
+                card.SetNear(top < 2 * GuideList.ActualHeight && top + item.ActualHeight > -GuideList.ActualHeight);
+            }
+        }
+    }
+
+    private static T? FindChild<T>(DependencyObject parent) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if ((child as T ?? FindChild<T>(child)) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
+    }
+
     private void OnGuideClicked(object sender, MouseButtonEventArgs e)
     {
         // Only on a guide itself, not on the scroll bar.
-        if (e.OriginalSource is FrameworkElement { DataContext: GuideSummary summary })
+        if (e.OriginalSource is FrameworkElement { DataContext: GuideCard card })
         {
-            OpenGuide(summary);
+            OpenGuide(card);
         }
     }
 
     private void OnGuideKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter && GuideList.SelectedItem is GuideSummary summary)
+        if (viewModel.Library.Selected is not { } card || Keyboard.Modifiers != ModifierKeys.None)
         {
-            e.Handled = true;
-            OpenGuide(summary);
+            return;
+        }
+
+        e.Handled = true;
+        switch (e.Key)
+        {
+            case Key.Enter:
+                OpenGuide(card);
+                break;
+            case Key.F2:
+                Rename(card);
+                break;
+            case Key.Delete:
+                Delete(card);
+                break;
+            default:
+                e.Handled = false;
+                break;
         }
     }
 
-    private void OpenGuide(GuideSummary summary)
+    /// <summary>The dots open the same menu as the right mouse button.</summary>
+    private void OnMenuButton(object sender, RoutedEventArgs e)
+    {
+        var button = (Button)sender;
+        var card = (GuideCard)button.DataContext;
+        viewModel.Library.Selected = card;
+        OpenMenu((ContextMenu)FindResource("GuideMenu"), button);
+    }
+
+    private void OnOrderButton(object sender, RoutedEventArgs e) => OpenMenu(((Button)sender).ContextMenu!, (Button)sender);
+
+    private static void OpenMenu(ContextMenu menu, Button button)
+    {
+        menu.PlacementTarget = button;
+        menu.Placement = PlacementMode.Bottom;
+        menu.IsOpen = true;
+    }
+
+    /// <summary>Back to the place of the mouse, for the next time with the right mouse button.</summary>
+    private void OnMenuClosed(object sender, RoutedEventArgs e) => ((ContextMenu)sender).Placement = PlacementMode.MousePoint;
+
+    private void OnOrderModified(object sender, RoutedEventArgs e) => viewModel.Library.Order = LibraryOrder.Modified;
+
+    private void OnOrderTitle(object sender, RoutedEventArgs e) => viewModel.Library.Order = LibraryOrder.Title;
+
+    private void OnMenuOpen(object sender, RoutedEventArgs e) => OpenGuide(CardOf(sender));
+
+    private void OnMenuRename(object sender, RoutedEventArgs e) => Rename(CardOf(sender));
+
+    private async void OnMenuDuplicate(object sender, RoutedEventArgs e)
+    {
+        viewModel.Error = "";
+        await viewModel.Library.DuplicateAsync(CardOf(sender));
+        FocusSelected();
+    }
+
+    private void OnMenuDelete(object sender, RoutedEventArgs e) => Delete(CardOf(sender));
+
+    private static GuideCard CardOf(object menuItem) => (GuideCard)((FrameworkElement)menuItem).DataContext;
+
+    private async void Rename(GuideCard card)
+    {
+        if (TitleDialog.Ask(this, "Handleiding hernoemen", "Titel", card.Summary.Title) is { } title && title != card.Summary.Title)
+        {
+            viewModel.Error = "";
+            await viewModel.Library.RenameAsync(card, title);
+        }
+
+        FocusSelected();
+    }
+
+    private async void Delete(GuideCard card)
+    {
+        if (ConfirmDialog.Ask(
+            this, "Handleiding naar de prullenbak?", $"Je kunt \"{card.Summary.Title}\" terugzetten vanuit de prullenbak van Windows.", "Naar prullenbak"))
+        {
+            viewModel.Error = "";
+            await viewModel.Library.DeleteAsync(card);
+        }
+
+        FocusSelected();
+    }
+
+    /// <summary>The list makes its cards anew after a change, so the keyboard would otherwise start at the top.</summary>
+    private void FocusSelected() => Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
+    {
+        if (viewModel.Library.Selected is { } card)
+        {
+            GuideList.ScrollIntoView(card);
+            (GuideList.ItemContainerGenerator.ContainerFromItem(card) as ListBoxItem)?.Focus();
+        }
+    });
+
+    private void OpenGuide(GuideCard card)
     {
         try
         {
             viewModel.Error = "";
-            OpenEditor(store.Load(summary.Id));
+            OpenEditor(store.Load(card.Summary.Id));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or JsonException)
         {
-            viewModel.Error = "Deze handleiding kan niet worden geopend.";
+            viewModel.Error = "Deze handleiding kan niet worden geopend. Is hij gemaakt met een nieuwere versie van Klikspoor?";
         }
     }
 

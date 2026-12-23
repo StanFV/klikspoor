@@ -94,22 +94,6 @@ public partial class EditorWindow : Window
 
     private void OnTitleOpened(object sender, EventArgs e) => TitleBox.Focus();
 
-    private void OnMinimize(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
-
-    private void OnMaximize(object sender, RoutedEventArgs e)
-    {
-        if (WindowState == WindowState.Maximized)
-        {
-            SystemCommands.RestoreWindow(this);
-        }
-        else
-        {
-            SystemCommands.MaximizeWindow(this);
-        }
-    }
-
-    private void OnCloseWindow(object sender, RoutedEventArgs e) => Close();
-
     private void OnStepSelected(object sender, SelectionChangedEventArgs e)
     {
         if (StepList.SelectedItem is { } item)

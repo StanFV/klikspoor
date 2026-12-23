@@ -1,0 +1,14 @@
+<UserControl x:Class="Klikspoor.App.Controls.TitleBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Height="36" Background="{StaticResource NachtBrush}" Focusable="False">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <Button Style="{StaticResource KnopTitelbalk}" Tag="{StaticResource IcoonMinimaliseren}" Click="OnMinimize" AutomationProperties.Name="Minimaliseren" />
+            <Button Style="{StaticResource KnopTitelbalk}" Tag="{StaticResource IcoonMaximaliseren}" Click="OnMaximize" AutomationProperties.Name="Maximaliseren" />
+            <Button Style="{StaticResource KnopTitelbalk}" Tag="{StaticResource IcoonSluiten}" Click="OnClose" AutomationProperties.Name="Sluiten" />
+        </StackPanel>
+        <Image Source="{StaticResource BeeldmerkDonker}" Width="18" Height="18" Margin="15,0,9,0" />
+        <TextBlock Text="Klikspoor" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource WitBrush}" VerticalAlignment="Center" />
+    </DockPanel>
+</UserControl>

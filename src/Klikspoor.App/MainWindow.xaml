@@ -2,22 +2,48 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:Klikspoor.App.Controls"
-        Title="Klikspoor" Icon="Assets/klikspoor.ico" Width="600" SizeToContent="Height" ResizeMode="CanMinimize"
-        WindowStartupLocation="CenterScreen" Style="{StaticResource Venster}">
+        xmlns:vm="clr-namespace:Klikspoor.App.ViewModels"
+        Title="Klikspoor" Icon="Assets/klikspoor.ico"
+        Width="1440" Height="900" MinWidth="900" MinHeight="640" WindowStartupLocation="CenterScreen" SizeChanged="OnSizeChanged"
+        FontFamily="{StaticResource KlikspoorFont}" FontSize="15" Foreground="{StaticResource NachtBrush}" Background="{StaticResource NachtBrush}" UseLayoutRounding="True">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="36" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="WhenTrue" />
+        <controls:EqualsConverter x:Key="Equals" />
+        <!-- All cards share this menu. It works on the card where it opens. -->
+        <ContextMenu x:Key="GuideMenu" Style="{StaticResource Menu}" Closed="OnMenuClosed" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+            <MenuItem Header="Openen" Click="OnMenuOpen" />
+            <MenuItem Header="Hernoemen" Click="OnMenuRename" />
+            <MenuItem Header="Dupliceren" Click="OnMenuDuplicate" />
+            <MenuItem Header="Naar prullenbak" Foreground="{StaticResource FoutBrush}" Click="OnMenuDelete" />
+        </ContextMenu>
     </Window.Resources>
-    <StackPanel>
-        <Border Background="{StaticResource NachtBrush}" Padding="32,28">
-            <StackPanel>
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
-                    <Image Source="{StaticResource BeeldmerkDonker}" Width="32" Height="32" />
-                    <controls:Wordmark FontSize="24" Foreground="{StaticResource WitBrush}" Margin="6,0,0,0" VerticalAlignment="Center" />
-                </StackPanel>
+    <DockPanel Background="{StaticResource NevelBrush}">
+        <DockPanel.Style>
+            <Style TargetType="DockPanel">
+                <Style.Triggers>
+                    <!-- Windows lets a maximised window stick out of the screen by the width of its border. -->
+                    <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+                        <Setter Property="Margin" Value="7" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </DockPanel.Style>
+        <controls:TitleBar DockPanel.Dock="Top" />
 
-                <TextBlock Style="{StaticResource TekstTitel}" Foreground="{StaticResource WitBrush}" Text="{Binding Status}" Margin="0,0,0,24"
-                           AutomationProperties.LiveSetting="Polite" />
-                <StackPanel Orientation="Horizontal">
+        <Grid x:Name="Hero" DockPanel.Dock="Top" Height="272" Background="{StaticResource NachtBrush}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" MinWidth="640" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <controls:HeroRoute Grid.Column="1" Line="{StaticResource KlikOpDonkerBrush}" Stop="{StaticResource WitBrush}" Back="{StaticResource NachtBrush}" />
+            <StackPanel x:Name="HeroText" Margin="48,25,0,0">
+                <TextBlock x:Name="HeroTitle" Style="{StaticResource TekstHeld}" Foreground="{StaticResource WitBrush}" TextWrapping="NoWrap" Text="Klik de route één keer voor" />
+                <TextBlock x:Name="HeroSubtitle" Style="{StaticResource TekstBasis}" FontSize="18" Foreground="{StaticResource TekstOpDonkerZachtBrush}" MaxWidth="700" HorizontalAlignment="Left"
+                           Margin="0,11,0,0" Text="{Binding Status}" AutomationProperties.LiveSetting="Polite" />
+                <StackPanel x:Name="HeroActions" Orientation="Horizontal" Margin="0,27,0,0">
                     <Button Style="{StaticResource KnopHoofd}" FocusVisualStyle="{StaticResource KlikspoorFocusOpDonker}" MinHeight="56" Padding="28,0"
                             Command="{Binding StartCommand}" AutomationProperties.Name="Opname starten">
                         <StackPanel Orientation="Horizontal">
@@ -27,50 +53,105 @@
                     </Button>
                     <TextBlock Style="{StaticResource TekstBasis}" Foreground="{StaticResource TekstOpDonkerZachtBrush}" Text="{Binding Settings.StartHint}"
                                Margin="18,0,0,0" VerticalAlignment="Center" />
+                    <Button Style="{StaticResource KnopOpDonker}" Padding="16,0" Content="Instellingen" Click="OnSettings" VerticalAlignment="Center" Margin="18,0,0,0" />
                 </StackPanel>
             </StackPanel>
-        </Border>
+        </Grid>
 
-        <Border Style="{StaticResource MeldingFout}" Margin="32,24,32,0" Visibility="{Binding HasError, Converter={StaticResource WhenTrue}}">
+        <Border DockPanel.Dock="Top" Style="{StaticResource MeldingFout}" Margin="48,20,48,0" Visibility="{Binding HasError, Converter={StaticResource WhenTrue}}">
             <DockPanel>
                 <Path DockPanel.Dock="Left" Style="{StaticResource Icoon}" Stroke="{StaticResource FoutBrush}" Data="{StaticResource IcoonFout}" />
-                <TextBlock Style="{StaticResource TekstBasis}" Text="{Binding Error}" Margin="12,0" VerticalAlignment="Center"
-                           AutomationProperties.LiveSetting="Assertive" />
+                <TextBlock Style="{StaticResource TekstBasis}" Text="{Binding Error}" Margin="12,0" VerticalAlignment="Center" AutomationProperties.LiveSetting="Assertive" />
+            </DockPanel>
+        </Border>
+        <Border DockPanel.Dock="Top" Style="{StaticResource MeldingFout}" Margin="48,20,48,0" Visibility="{Binding Settings.HasHotkeyError, Converter={StaticResource WhenTrue}}">
+            <DockPanel>
+                <Path DockPanel.Dock="Left" Style="{StaticResource Icoon}" Stroke="{StaticResource FoutBrush}" Data="{StaticResource IcoonFout}" />
+                <TextBlock Style="{StaticResource TekstBasis}" Text="{Binding Settings.HotkeyError}" Margin="12,0" VerticalAlignment="Center" />
             </DockPanel>
         </Border>
 
-        <DockPanel Margin="32,24" LastChildFill="False">
-            <StackPanel DockPanel.Dock="Left">
-                <TextBlock Style="{StaticResource TekstLabel}" Text="Wat komt er in beeld?" Margin="0,0,0,8" />
-                <Border Style="{StaticResource KeuzeVlak}">
-                    <StackPanel Orientation="Horizontal">
-                        <RadioButton Style="{StaticResource Keuze}" GroupName="CaptureMode" Content="Het hele scherm" IsChecked="{Binding Settings.CaptureScreen}" />
-                        <RadioButton Style="{StaticResource Keuze}" GroupName="CaptureMode" Content="Alleen het venster" IsChecked="{Binding Settings.CaptureActiveWindow}" Margin="4,0,0,0" />
-                    </StackPanel>
-                </Border>
-            </StackPanel>
-            <Button DockPanel.Dock="Right" Style="{StaticResource KnopTweede}" Content="Sneltoetsen" Click="OnSettings" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+        <DockPanel DockPanel.Dock="Top" Margin="48,28,48,0" LastChildFill="False">
+            <TextBlock Style="{StaticResource TekstKop}" Text="Handleidingen" VerticalAlignment="Center" />
+            <Button DockPanel.Dock="Right" Style="{StaticResource KnopTweede}" Padding="14.5,0" Margin="16,0,0,0" Content="{Binding Library.OrderText}" Click="OnOrderButton"
+                    Visibility="{Binding Library.HasGuides, Converter={StaticResource WhenTrue}}"
+                    AutomationProperties.Name="{Binding Library.OrderText, StringFormat='Volgorde: {0}'}">
+                <Button.ContextMenu>
+                    <ContextMenu Style="{StaticResource Menu}" Closed="OnMenuClosed" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                        <MenuItem Header="Laatst gewijzigd" Click="OnOrderModified" IsChecked="{Binding Library.Order, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter={x:Static vm:LibraryOrder.Modified}}" />
+                        <MenuItem Header="Titel A tot Z" Click="OnOrderTitle" IsChecked="{Binding Library.Order, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter={x:Static vm:LibraryOrder.Title}}" />
+                    </ContextMenu>
+                </Button.ContextMenu>
+            </Button>
+            <Grid DockPanel.Dock="Right" Width="320" Visibility="{Binding Library.HasGuides, Converter={StaticResource WhenTrue}}">
+                <TextBox x:Name="SearchBox" Style="{StaticResource Veld}" Padding="36,0,10,0" Text="{Binding Library.Search, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Zoeken in handleidingen" />
+                <Path Style="{StaticResource Icoon}" Width="20" Height="20" StrokeThickness="2" Margin="12,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False"
+                      Stroke="{StaticResource SchemerBrush}" Data="{StaticResource IcoonZoeken}" />
+                <TextBlock Text="Zoeken op titel of stap" Margin="40,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource TekstBasis}">
+                            <Setter Property="Foreground" Value="{StaticResource SchemerBrush}" />
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Library.Search}" Value=""><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
         </DockPanel>
-        <TextBlock Style="{StaticResource TekstFout}" Text="{Binding Settings.HotkeyError}" Margin="32,0,32,24" Visibility="{Binding Settings.HasHotkeyError, Converter={StaticResource WhenTrue}}" />
 
-        <!-- Simple list. Phase 5 replaces this window with the start screen. -->
-        <Border Background="{StaticResource NevelBrush}" Padding="20,20,20,12" Visibility="{Binding HasGuides, Converter={StaticResource WhenTrue}}">
-            <StackPanel>
-                <TextBlock Style="{StaticResource TekstTitel}" Text="Handleidingen" Margin="12,0,0,8" />
-                <ListBox x:Name="GuideList" Style="{StaticResource KaleLijst}" MaxHeight="260" ItemsSource="{Binding Guides}" AutomationProperties.Name="Handleidingen"
-                         MouseLeftButtonUp="OnGuideClicked" KeyDown="OnGuideKeyDown">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <Border Margin="0,5" Padding="12,10" CornerRadius="{StaticResource RadiusPaneel}" Background="{StaticResource WitBrush}" BorderBrush="{StaticResource LijnBrush}" BorderThickness="1" Cursor="Hand">
-                                <StackPanel>
-                                    <TextBlock Style="{StaticResource TekstLabel}" Text="{Binding Title}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Style="{StaticResource TekstBijschrift}" Text="{Binding StepCount, StringFormat='Stappen: {0}'}" />
-                                </StackPanel>
+        <Grid Margin="42,14,0,0">
+            <ListBox x:Name="GuideList" Style="{StaticResource KaleLijst}" ItemsSource="{Binding Library.Guides}" SelectedItem="{Binding Library.Selected}" AutomationProperties.Name="Handleidingen"
+                     ScrollViewer.CanContentScroll="False" ScrollViewer.ScrollChanged="OnListScrolled" MouseLeftButtonUp="OnGuideClicked" KeyDown="OnGuideKeyDown">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid VerticalAlignment="Top" Margin="6,6,0,12" /></ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem" BasedOn="{StaticResource KaartRij}">
+                        <Setter Property="ContextMenu" Value="{StaticResource GuideMenu}" />
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel>
+                            <Border DockPanel.Dock="Top" Height="290" Background="{StaticResource NevelDiepBrush}" CornerRadius="11,11,0,0" ClipToBounds="True">
+                                <Border Margin="24,24,24,-1" BorderThickness="1" BorderBrush="{StaticResource LijnBeeldBrush}" Background="{StaticResource WitBrush}">
+                                    <controls:GuideThumbnail Source="{Binding Thumbnail}" Click="{Binding Click}" Ring="{StaticResource KlikBrush}" RingBorder="{StaticResource WitBrush}" />
+                                </Border>
                             </Border>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
+                            <DockPanel DockPanel.Dock="Bottom" Margin="18,0,18,14">
+                                <Canvas Width="66" Height="16" VerticalAlignment="Center">
+                                    <Line X1="8" Y1="8" X2="58" Y2="8" Stroke="{StaticResource NachtBrush}" StrokeThickness="4" />
+                                    <Ellipse Canvas.Left="0.75" Canvas.Top="0.75" Width="14.5" Height="14.5" Fill="{StaticResource WitBrush}" Stroke="{StaticResource NachtBrush}" StrokeThickness="3.5" />
+                                    <Ellipse Canvas.Left="25.75" Canvas.Top="0.75" Width="14.5" Height="14.5" Fill="{StaticResource WitBrush}" Stroke="{StaticResource NachtBrush}" StrokeThickness="3.5" />
+                                    <Ellipse Canvas.Left="51" Canvas.Top="1" Width="14" Height="14" Fill="{StaticResource KlikBrush}" />
+                                </Canvas>
+                                <!-- The menu key and the right mouse button open the same menu, so the dots are no extra stop for the Tab key. -->
+                                <Button DockPanel.Dock="Right" Style="{StaticResource KnopIcoon}" Focusable="False" Click="OnMenuButton" ToolTip="Meer acties" AutomationProperties.Name="{Binding MenuName}">
+                                    <Path Width="20" Height="20" Fill="{StaticResource NachtBrush}" Data="{StaticResource IcoonMeer}" />
+                                </Button>
+                                <TextBlock Style="{StaticResource TekstLabel}" Text="{Binding StepsText}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <StackPanel Margin="18,18,18,6" MinHeight="93">
+                                <TextBlock Style="{StaticResource TekstKaart}" Text="{Binding Summary.Title}" MaxHeight="48" TextTrimming="CharacterEllipsis" ToolTip="{Binding Summary.Title}" />
+                                <TextBlock Style="{StaticResource TekstBasis}" Foreground="{StaticResource SchemerBrush}" Text="{Binding DateText}" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- The first stop is still empty. -->
+            <StackPanel Margin="6,26,48,0" Orientation="Horizontal" VerticalAlignment="Top" Visibility="{Binding Library.IsEmpty, Converter={StaticResource WhenTrue}}">
+                <Grid Width="160" Height="34">
+                    <Rectangle Height="6" Margin="0,0,30,0" Fill="{StaticResource LijnBrush}" />
+                    <Ellipse Width="32" Height="32" HorizontalAlignment="Right" Fill="{StaticResource WitBrush}" Stroke="{StaticResource HalteLeegBrush}" StrokeThickness="4" />
+                </Grid>
+                <TextBlock Style="{StaticResource TekstKaart}" Text="Je eerste handleiding komt hier te staan" Margin="16,0,0,0" VerticalAlignment="Center" />
             </StackPanel>
-        </Border>
-    </StackPanel>
+            <TextBlock Style="{StaticResource TekstBasis}" Text="Geen handleiding gevonden. Zoek op een ander woord uit de titel of een stap." Margin="6,16,48,0"
+                       Visibility="{Binding Library.HasNoResults, Converter={StaticResource WhenTrue}}" AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+    </DockPanel>
 </Window>

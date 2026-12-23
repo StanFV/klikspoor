@@ -93,6 +93,24 @@ public static class StepRenderer
         return result;
     }
 
+    /// <summary>The whole screenshot without marks, but always with its blur. Never enlarges.</summary>
+    public static BitmapSource RenderPlain(BitmapSource image, Step step, int maxHeight)
+    {
+        var height = Math.Min(maxHeight, image.PixelHeight);
+        var width = Math.Max(1, (int)Math.Round((double)image.PixelWidth * height / image.PixelHeight));
+        var visual = new DrawingVisual();
+        RenderOptions.SetBitmapScalingMode(visual, BitmapScalingMode.HighQuality);
+        using (var context = visual.RenderOpen())
+        {
+            context.DrawImage(BlurFilter.Apply(image, step), new Rect(0, 0, width, height));
+        }
+
+        var result = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        result.Render(visual);
+        result.Freeze();
+        return result;
+    }
+
     /// <summary>Shows the blur without changing the image. Only for the editor, where the areas still move.</summary>
     public static void DrawBlurPreview(DrawingContext context, BitmapSource image, Step step)
     {

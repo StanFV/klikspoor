@@ -1,0 +1,15 @@
+<Window x:Class="Klikspoor.App.TitleDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Klikspoor" Icon="Assets/klikspoor.ico" Width="500" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" Style="{StaticResource Venster}">
+    <StackPanel Margin="32">
+        <TextBlock x:Name="Heading" Style="{StaticResource TekstKop}" Margin="0,0,0,20" />
+        <TextBlock x:Name="Label" Style="{StaticResource TekstLabel}" Margin="0,0,0,8" />
+        <TextBox x:Name="Value" Style="{StaticResource Veld}" MaxLength="200" TextChanged="OnTextChanged" AutomationProperties.LabeledBy="{Binding ElementName=Label}" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,28,0,0">
+            <Button Style="{StaticResource KnopTweede}" Content="Annuleren" IsCancel="True" Margin="0,0,12,0" />
+            <Button x:Name="SaveButton" Style="{StaticResource KnopHoofd}" Content="Opslaan" IsDefault="True" Click="OnSave" />
+        </StackPanel>
+    </StackPanel>
+</Window>

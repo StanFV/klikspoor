@@ -2,10 +2,19 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:Klikspoor.App.Controls"
-        Title="Sneltoetsen" Icon="Assets/klikspoor.ico" Width="560" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
+        Title="Instellingen" Icon="Assets/klikspoor.ico" Width="560" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner" Style="{StaticResource Venster}">
     <StackPanel Margin="32">
-        <TextBlock Style="{StaticResource TekstKop}" Text="Sneltoetsen" Margin="0,0,0,8" />
+        <TextBlock Style="{StaticResource TekstKop}" Text="Instellingen" Margin="0,0,0,20" />
+        <TextBlock Style="{StaticResource TekstLabel}" Text="Wat komt er in beeld?" Margin="0,0,0,8" />
+        <Border Style="{StaticResource KeuzeVlak}" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal">
+                <RadioButton Style="{StaticResource Keuze}" GroupName="CaptureMode" Content="Het hele scherm" IsChecked="{Binding CaptureScreen}" />
+                <RadioButton Style="{StaticResource Keuze}" GroupName="CaptureMode" Content="Alleen het venster" IsChecked="{Binding CaptureActiveWindow}" Margin="4,0,0,0" />
+            </StackPanel>
+        </Border>
+        <Border Height="1" Background="{StaticResource LijnBrush}" Margin="0,24,0,20" />
+        <TextBlock Style="{StaticResource TekstTitel}" Text="Sneltoetsen" Margin="0,0,0,8" />
         <TextBlock Style="{StaticResource TekstBasis}" Text="Klik in een veld en druk op een combinatie met Ctrl of Alt. Met Delete maak je het veld leeg." Margin="0,0,0,16" />
         <Grid>
             <Grid.ColumnDefinitions>
@@ -29,7 +38,7 @@
             <TextBlock Style="{StaticResource TekstFout}" Text="{Binding Error}" />
         </StackPanel>
         <DockPanel Margin="0,16,0,0" LastChildFill="False">
-            <Button DockPanel.Dock="Left" Style="{StaticResource KnopTweede}" Content="Standaard herstellen" Click="OnReset" />
+            <Button DockPanel.Dock="Left" Style="{StaticResource KnopTweede}" Content="Standaard sneltoetsen" Click="OnReset" />
             <Button DockPanel.Dock="Right" Style="{StaticResource KnopHoofd}" Content="Klaar" IsCancel="True" />
         </DockPanel>
     </StackPanel>

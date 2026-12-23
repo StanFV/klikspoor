@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -56,9 +55,7 @@ public sealed partial class MainViewModel(GuideStore store, SettingsViewModel se
 
     public SettingsViewModel Settings => settings;
 
-    public ObservableCollection<GuideSummary> Guides { get; } = [];
-
-    public bool HasGuides => Guides.Count > 0;
+    public LibraryViewModel Library { get; } = new(store);
 
     /// <summary>Raised after a recording with at least one step.</summary>
     public event Action<Guide>? Recorded;
@@ -72,10 +69,8 @@ public sealed partial class MainViewModel(GuideStore store, SettingsViewModel se
 
     public string Status => (IsFinished, StepCount) switch
     {
-        (true, 0) => "Er zijn geen stappen vastgelegd",
-        (true, 1) => "Je opname met 1 stap is klaar",
-        (true, _) => $"Je opname met {StepCount} stappen is klaar",
-        _ => "Klikspoor legt elke klik vast, op elk scherm.",
+        (true, 0) => "Er zijn geen stappen vastgelegd. Klik tijdens de opname in het programma dat je uitlegt.",
+        _ => "Klikspoor legt elke klik vast en zet er een stappenplan van klaar.",
     };
 
     public string BarTitle => State == RecordingState.Saving ? "Opslaan" : StepCount == 0 ? "Opname aan" : $"Stap {StepCount}";
@@ -234,25 +229,6 @@ public sealed partial class MainViewModel(GuideStore store, SettingsViewModel se
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // An empty folder does no harm.
-        }
-    }
-
-    public async Task RefreshGuidesAsync()
-    {
-        try
-        {
-            var guides = await Task.Run(store.List);
-            Guides.Clear();
-            foreach (var guide in guides)
-            {
-                Guides.Add(guide);
-            }
-
-            OnPropertyChanged(nameof(HasGuides));
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Error = "De handleidingen kunnen niet worden gelezen. Heb je toegang tot de map?";
         }
     }
 
