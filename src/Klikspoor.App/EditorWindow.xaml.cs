@@ -14,12 +14,15 @@ public partial class EditorWindow : Window
 {
     private const double ScrollZone = 32;
     private const double PanelWidth = 1200;
-    private const double ToolNamesWidth = 1000;
+    private const double StepsWidth = 296;
+    private const double PropertiesWidth = 320;
+    private const double ToolsMargin = 28;
 
     private readonly EditorViewModel editor;
     private readonly ExportStyle exportStyle;
     private readonly SettingsViewModel settings;
     private readonly TemplateStore templates;
+    private readonly double toolNamesWidth;
     private Point? dragStart;
 
     public EditorWindow(EditorViewModel editor, ExportStyle exportStyle, SettingsViewModel settings, TemplateStore templates)
@@ -29,6 +32,9 @@ public partial class EditorWindow : Window
         this.settings = settings;
         this.templates = templates;
         InitializeComponent();
+        Tools.Tag = "names";
+        Tools.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        toolNamesWidth = Tools.DesiredSize.Width;
         Width = Math.Min(Width, SystemParameters.WorkArea.Width);
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
         editor.Confirm = (heading, message, action) => ConfirmDialog.Ask(this, heading, message, action);
@@ -85,11 +91,13 @@ public partial class EditorWindow : Window
     {
         var isNarrow = ActualWidth < PanelWidth;
         PropertiesButton.Visibility = isNarrow ? Visibility.Visible : Visibility.Collapsed;
-        PropertiesColumn.Width = new GridLength(isNarrow ? 0 : 320);
+        PropertiesColumn.Width = new GridLength(isNarrow ? 0 : PropertiesWidth);
         Grid.SetColumn(Properties, isNarrow ? 1 : 2);
         Properties.HorizontalAlignment = isNarrow ? HorizontalAlignment.Right : HorizontalAlignment.Stretch;
         Properties.Visibility = !isNarrow || PropertiesButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        Tools.Tag = ActualWidth < ToolNamesWidth ? "icons" : "names";
+        // The names stay as long as all tools fit beside each other, also just before the properties give way.
+        var room = ActualWidth - StepsWidth - PropertiesColumn.Width.Value - ToolsMargin;
+        Tools.Tag = room < toolNamesWidth ? "icons" : "names";
     }
 
     private void OnPropertiesToggled(object sender, RoutedEventArgs e) =>
