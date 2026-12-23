@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><title>Klikspoor componenten</title>
+<style>
+@font-face{font-family:'Atkinson Hyperlegible Next';font-weight:400;src:url(../Fonts/AtkinsonHyperlegibleNext-Regular.ttf)}
+@font-face{font-family:'Atkinson Hyperlegible Next';font-weight:500;src:url(../Fonts/AtkinsonHyperlegibleNext-Medium.ttf)}
+@font-face{font-family:'Atkinson Hyperlegible Next';font-weight:600;src:url(../Fonts/AtkinsonHyperlegibleNext-SemiBold.ttf)}
+@font-face{font-family:'Atkinson Hyperlegible Next';font-weight:700;src:url(../Fonts/AtkinsonHyperlegibleNext-Bold.ttf)}
+
+body{margin:0}
+button,input{font-family:inherit}
+</style></head><body>
+
+<div style="width: 1440px; height: 1080px; box-sizing: border-box; background: #FFFFFF; color: #2A1338; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif; font-size: 15px; padding: 56px 80px; display: flex; flex-direction: column; gap: 58px; overflow: hidden">
+  <h1 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 700">Knoppen, velden en meldingen</h1>
+
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: grid; grid-template-columns: 170px repeat(5, minmax(0, 1fr)); gap: 16px; color: #65586F"><span></span><span>Rust</span><span>Aanwijzen</span><span>Ingedrukt</span><span>Toetsenbordfocus</span><span>Uitgeschakeld</span></div>
+    
+      <div style="display: grid; grid-template-columns: 170px repeat(5, minmax(0, 1fr)); gap: 16px; align-items: center">
+        <strong style="font-size: 16px">Hoofdactie</strong>
+        
+          <div><button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 1.5px solid #D3145A; background: #D3145A; color: #FFFFFF; font-size: 15px; font-weight: 600; outline: none; outline-offset: 2px">Exporteren</button></div>
+        
+          <div><button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 1.5px solid #B50F4C; background: #B50F4C; color: #FFFFFF; font-size: 15px; font-weight: 600; outline: none; outline-offset: 2px">Exporteren</button></div>
+        
+          <div><button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 1.5px solid #920B3C; background: #920B3C; color: #FFFFFF; font-size: 15px; font-weight: 600; outline: none; outline-offset: 2px">Exporteren</button></div>
+        
+          <div><button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 1.5px solid #D3145A; background: #D3145A; color: #FFFFFF; font-size: 15px; font-weight: 600; outline: 3px solid #00757A; outline-offset: 2px">Exporteren</button></div>
+        
+          <div><button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 1.5px solid #E8E2EC; background: #E8E2EC; color: #776A81; font-size: 15px; font-weight: 600; outline: none; outline-offset: 2px">Exporteren</button></div>
+        
+      </div>
+    
+      <div style="display: grid; grid-template-columns: 170px repeat(5, minmax(0, 1fr)); gap: 16px; align-items: center">
+        <strong style="font-size: 16px">Tweede actie</strong>
+        
+          <div><button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 1.5px solid #2A1338; background: #FFFFFF; color: #2A1338; font-size: 15px; font-weight: 600; outline: none; outline-offset: 2px">Zoom op klik</button></div>
+        
+          <div><button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 1.5px solid #2A1338; background: #F6F3F8; color: #2A1338; font-size: 15px; font-weight: 600; outline: none; outline-offset: 2px">Zoom op klik</button></div>
+        
+          <div><button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 1.5px solid #2A1338; background: #DFD7E5; color: #2A1338; font-size: 15px; font-weight: 600; outline: none; outline-offset: 2px">Zoom op klik</button></div>
+        
+          <div><button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 1.5px solid #2A1338; background: #FFFFFF; color: #2A1338; font-size: 15px; font-weight: 600; outline: 3px solid #00757A; outline-offset: 2px">Zoom op klik</button></div>
+        
+          <div><button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 1.5px solid #C9BED1; background: #FFFFFF; color: #776A81; font-size: 15px; font-weight: 600; outline: none; outline-offset: 2px">Zoom op klik</button></div>
+        
+      </div>
+    
+      <div style="display: grid; grid-template-columns: 170px repeat(5, minmax(0, 1fr)); gap: 16px; align-items: center">
+        <strong style="font-size: 16px">Rustige actie</strong>
+        
+          <div><button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 1.5px solid transparent; background: transparent; color: #2A1338; font-size: 15px; font-weight: 600; outline: none; outline-offset: 2px">Annuleren</button></div>
+        
+          <div><button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 1.5px solid #F6F3F8; background: #F6F3F8; color: #2A1338; font-size: 15px; font-weight: 600; outline: none; outline-offset: 2px">Annuleren</button></div>
+        
+          <div><button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 1.5px solid #DFD7E5; background: #DFD7E5; color: #2A1338; font-size: 15px; font-weight: 600; outline: none; outline-offset: 2px">Annuleren</button></div>
+        
+          <div><button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 1.5px solid transparent; background: transparent; color: #2A1338; font-size: 15px; font-weight: 600; outline: 3px solid #00757A; outline-offset: 2px">Annuleren</button></div>
+        
+          <div><button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 1.5px solid transparent; background: transparent; color: #776A81; font-size: 15px; font-weight: 600; outline: none; outline-offset: 2px">Annuleren</button></div>
+        
+      </div>
+    
+      <div style="display: grid; grid-template-columns: 170px repeat(5, minmax(0, 1fr)); gap: 16px; align-items: center">
+        <strong style="font-size: 16px">Verwijderen</strong>
+        
+          <div><button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 1.5px solid transparent; background: transparent; color: #9A3412; font-size: 15px; font-weight: 600; outline: none; outline-offset: 2px">Stap verwijderen</button></div>
+        
+          <div><button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 1.5px solid #FCE9DF; background: #FCE9DF; color: #9A3412; font-size: 15px; font-weight: 600; outline: none; outline-offset: 2px">Stap verwijderen</button></div>
+        
+          <div><button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 1.5px solid #F7D3C1; background: #F7D3C1; color: #7C2D12; font-size: 15px; font-weight: 600; outline: none; outline-offset: 2px">Stap verwijderen</button></div>
+        
+          <div><button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 1.5px solid transparent; background: transparent; color: #9A3412; font-size: 15px; font-weight: 600; outline: 3px solid #00757A; outline-offset: 2px">Stap verwijderen</button></div>
+        
+          <div><button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 1.5px solid transparent; background: transparent; color: #776A81; font-size: 15px; font-weight: 600; outline: none; outline-offset: 2px">Stap verwijderen</button></div>
+        
+      </div>
+    
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px">
+    <div style="display: flex; flex-direction: column; gap: 6px"><label for="a" style="font-weight: 600">Titel van de handleiding</label><input id="a" value="Verlof aanvragen" style="height: 44px; box-sizing: border-box; width: 100%; border: 1.5px solid #8F8199; border-radius: 8px; padding: 0 12px; font-size: 15px; color: #2A1338"><span style="color: #65586F">Komt op het voorblad en in de koptekst.</span></div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><label for="b" style="font-weight: 600">Titel met focus</label><input id="b" value="Verlof aanvragen" style="height: 44px; box-sizing: border-box; width: 100%; border: 1.5px solid #00757A; border-radius: 8px; padding: 0 12px; font-size: 15px; color: #2A1338; outline: 3px solid #00757A; outline-offset: 2px"></div>
+    <div style="display: flex; flex-direction: column; gap: 6px"><label for="c" style="font-weight: 600">Titel met fout</label><input id="c" value="" aria-invalid="true" aria-describedby="ce" style="height: 44px; box-sizing: border-box; width: 100%; border: 2.5px solid #9A3412; border-radius: 8px; padding: 0 12px; font-size: 15px; color: #2A1338"><span id="ce" style="color: #9A3412; font-weight: 600">Vul een titel in om te kunnen exporteren.</span></div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px">
+    <div style="background: #2A1338; color: #FFFFFF; border-radius: 12px; padding: 16px 12px 16px 18px; display: flex; align-items: center; gap: 12px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M4 12L10 18L20 6"></path></svg><span style="line-height: 1.4">Je PDF is klaar.</span><button style="margin-left: auto; height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: #473054; color: #FFFFFF; font-size: 15px; font-weight: 600">Openen</button></div>
+    <div style="background: #DDF0F0; border-radius: 12px; padding: 16px 18px; display: flex; align-items: center; gap: 12px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00656A" stroke-width="2.5" stroke-linecap="round" style="flex-shrink: 0"><circle cx="12" cy="12" r="9"></circle><path d="M12 11V16M12 7.5V8"></path></svg><span style="line-height: 1.4">Tip: blur namen en nummers voordat je deelt.</span></div>
+    <div style="background: #FCE9DF; border-radius: 12px; padding: 16px 18px; display: flex; align-items: center; gap: 12px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9A3412" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M12 3L22 20H2ZM12 10V14M12 17V17.2"></path></svg><span style="line-height: 1.4">Opslaan lukt niet. Is de schijf vol?</span></div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 56px; flex: 1">
+    <div style="display: flex; flex-direction: column; gap: 18px">
+      <h2 style="margin: 0; font-size: 22px; font-weight: 700">Markeringen op een screenshot</h2>
+      <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; text-align: center">
+        <div style="display: flex; flex-direction: column; gap: 10px; align-items: center"><svg role="img" aria-label="Ring" width="76" height="76" viewBox="0 0 76 76" fill="none"><circle cx="38" cy="38" r="28" stroke="#D3145A" stroke-width="6"></circle></svg><strong>Ring</strong></div>
+        <div style="display: flex; flex-direction: column; gap: 10px; align-items: center"><svg role="img" aria-label="Nummer" width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="20" fill="#D3145A"></circle><text x="38" y="46" text-anchor="middle" font-size="22" font-weight="700" fill="#FFFFFF" font-family="Atkinson Hyperlegible Next, Segoe UI, sans-serif">3</text></svg><strong>Nummer</strong></div>
+        <div style="display: flex; flex-direction: column; gap: 10px; align-items: center"><svg role="img" aria-label="Kader" width="76" height="76" viewBox="0 0 76 76" fill="none"><rect x="5" y="18" width="66" height="40" rx="6" stroke="#D3145A" stroke-width="6"></rect></svg><strong>Kader</strong></div>
+        <div style="display: flex; flex-direction: column; gap: 10px; align-items: center"><svg role="img" aria-label="Pijl" width="76" height="76" viewBox="0 0 76 76" fill="none"><path d="M12 64L60 16M34 14H62V42" stroke="#D3145A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path></svg><strong>Pijl</strong></div>
+        <div style="display: flex; flex-direction: column; gap: 10px; align-items: center"><svg role="img" aria-label="Zoomkader" width="76" height="76" viewBox="0 0 76 76" fill="#FFFFFF"><rect x="8" y="18" width="60" height="40" stroke="#00757A" stroke-width="4" fill="none"></rect><g stroke="#00757A" stroke-width="3"><rect x="3" y="13" width="10" height="10"></rect><rect x="63" y="13" width="10" height="10"></rect><rect x="3" y="53" width="10" height="10"></rect><rect x="63" y="53" width="10" height="10"></rect></g></svg><strong>Zoom</strong></div>
+        <div style="display: flex; flex-direction: column; gap: 10px; align-items: center"><svg role="img" aria-label="Blur" width="76" height="76" viewBox="0 0 76 76"><g fill="#A497AE"><rect x="6" y="22" width="16" height="16"></rect><rect x="38" y="22" width="16" height="16"></rect><rect x="22" y="38" width="16" height="16"></rect><rect x="54" y="38" width="16" height="16"></rect></g><g fill="#C9BED1"><rect x="22" y="22" width="16" height="16"></rect><rect x="54" y="22" width="16" height="16"></rect><rect x="6" y="38" width="16" height="16"></rect><rect x="38" y="38" width="16" height="16"></rect></g></svg><strong>Blur</strong></div>
+      </div>
+      <p style="margin: 0; font-size: 16px; line-height: 1.5">Kader is de standaard als Klikspoor de knop of link herkent, zodat de tekst leesbaar blijft. Anders wordt het een ring op de klikplek. Beide krijgen op een screenshot een witte rand van 3 px. Het zoomkader zie je alleen in de editor.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 18px">
+      <h2 style="margin: 0; font-size: 22px; font-weight: 700">Beeldmerk en app-icoon</h2>
+      <div style="display: flex; align-items: flex-end; gap: 24px">
+        <svg role="img" aria-label="App-icoon groot" width="112" height="112" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#2A1338"></rect><g transform="translate(9 8)"><path d="M12 6 V42 M12 29 L34 7" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"></path><path d="M24 24 L31.7 31.7" stroke="#FF5A92" stroke-width="6"></path><circle cx="35.5" cy="35.5" r="5.5" stroke="#FF5A92" stroke-width="5"></circle></g></svg>
+        <svg role="img" aria-label="App-icoon middel" width="48" height="48" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#2A1338"></rect><g transform="translate(9 8)"><path d="M12 6 V42 M12 29 L34 7" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"></path><path d="M24 24 L31.7 31.7" stroke="#FF5A92" stroke-width="6"></path><circle cx="35.5" cy="35.5" r="5.5" stroke="#FF5A92" stroke-width="5"></circle></g></svg>
+        <div style="display: flex; align-items: center; gap: 10px; height: 112px"><svg role="img" aria-label="Beeldmerk op wit" width="60" height="60" viewBox="0 0 48 48" fill="none"><path d="M12 6 V42 M12 29 L34 7" stroke="#2A1338" stroke-width="6" stroke-linecap="round"></path><path d="M24 24 L31.7 31.7" stroke="#D3145A" stroke-width="6"></path><circle cx="35.5" cy="35.5" r="5.5" stroke="#D3145A" stroke-width="5"></circle></svg><span style="font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -1.2px">klikspoor</span></div>
+      </div>
+      <p style="margin: 0; font-size: 16px; line-height: 1.5">De K is een spoor met een aftakking die eindigt in een klik. Op donker is de aftakking lichter: #FF5A92.</p>
+    </div>
+  </div>
+</div>
+</body></html>

@@ -1,0 +1,91 @@
+namespace Klikspoor.Core.Model;
+
+/// <summary>All positions are pixels relative to the original screenshot.</summary>
+public sealed class Step
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public int Order { get; set; }
+    public string Title { get; set; } = "";
+    public string Description { get; set; } = "";
+    public string ImageFileName { get; set; } = "";
+    public PixelPoint? ClickPosition { get; set; }
+    public ClickButton? Button { get; set; }
+
+    /// <summary>Null means the standard marker on the click position.</summary>
+    public ClickMarker? Marker { get; set; }
+    public string? ElementName { get; set; }
+    public ElementKind? ElementType { get; set; }
+
+    /// <summary>The place of the clicked element, so a marker can fit around it.</summary>
+    public PixelRect? ElementArea { get; set; }
+    public string? WindowTitle { get; set; }
+    public PixelRect? ZoomFrame { get; set; }
+    public List<Annotation> Annotations { get; set; } = [];
+}
+
+/// <param name="Position">The centre.</param>
+/// <param name="Radius">Only for a circle.</param>
+/// <param name="Color">A name from <see cref="MarkColors"/>.</param>
+/// <param name="Size">Only for the other shapes.</param>
+public sealed record ClickMarker(
+    PixelPoint Position, int Radius, string Color = MarkColors.Accent, bool IsVisible = true,
+    MarkerShape Shape = MarkerShape.Circle, PixelSize Size = default);
+
+public enum MarkerShape
+{
+    Circle,
+    Pill,
+    Rectangle,
+}
+
+public enum ClickButton
+{
+    Left,
+    Right,
+    Middle,
+}
+
+public enum ElementKind
+{
+    Other,
+    Button,
+    Link,
+    Field,
+    CheckBox,
+    RadioButton,
+    ComboBox,
+    MenuItem,
+    Tab,
+    ListItem,
+}
+
+public readonly record struct PixelPoint(int X, int Y);
+
+public readonly record struct PixelSize(int Width, int Height);
+
+public readonly record struct PixelRect(int X, int Y, int Width, int Height)
+{
+    public int Right => X + Width;
+
+    public int Bottom => Y + Height;
+
+    public bool Contains(PixelPoint point) => point.X >= X && point.X < Right && point.Y >= Y && point.Y < Bottom;
+
+    public PixelRect Union(PixelRect other) => FromEdges(
+        Math.Min(X, other.X), Math.Min(Y, other.Y), Math.Max(Right, other.Right), Math.Max(Bottom, other.Bottom));
+
+    /// <summary>Returns an area without size when the two do not overlap.</summary>
+    public PixelRect Intersect(PixelRect other)
+    {
+        var left = Math.Max(X, other.X);
+        var top = Math.Max(Y, other.Y);
+        return FromEdges(left, top, Math.Max(left, Math.Min(Right, other.Right)), Math.Max(top, Math.Min(Bottom, other.Bottom)));
+    }
+
+    public static PixelRect FromEdges(int left, int top, int right, int bottom) => new(left, top, right - left, bottom - top);
+
+    /// <summary>Converts a position on the virtual desktop, which may be negative, to a position inside this area.</summary>
+    public PixelPoint ToRelative(PixelPoint desktopPoint) => new(
+        Math.Clamp(desktopPoint.X - X, 0, Width - 1),
+        Math.Clamp(desktopPoint.Y - Y, 0, Height - 1));
+}
