@@ -1,0 +1,36 @@
+<Window x:Class="Klikspoor.App.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Klikspoor.App.Controls"
+        Title="Sneltoetsen" Icon="Assets/klikspoor.ico" Width="560" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" Style="{StaticResource Venster}">
+    <StackPanel Margin="32">
+        <TextBlock Style="{StaticResource TekstKop}" Text="Sneltoetsen" Margin="0,0,0,8" />
+        <TextBlock Style="{StaticResource TekstBasis}" Text="Klik in een veld en druk op een combinatie met Ctrl of Alt. Met Delete maak je het veld leeg." Margin="0,0,0,16" />
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="208" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="60" />
+                <RowDefinition Height="60" />
+                <RowDefinition Height="60" />
+            </Grid.RowDefinitions>
+            <TextBlock Style="{StaticResource TekstLabel}" Text="Opname starten of stoppen" VerticalAlignment="Center" />
+            <controls:HotkeyBox Grid.Column="1" Hotkey="{Binding StartStopHotkey}" VerticalAlignment="Center" AutomationProperties.Name="Sneltoets voor starten of stoppen" />
+            <TextBlock Grid.Row="1" Style="{StaticResource TekstLabel}" Text="Pauzeren of verdergaan" VerticalAlignment="Center" />
+            <controls:HotkeyBox Grid.Row="1" Grid.Column="1" Hotkey="{Binding PauseHotkey}" VerticalAlignment="Center" AutomationProperties.Name="Sneltoets voor pauzeren of verdergaan" />
+            <TextBlock Grid.Row="2" Style="{StaticResource TekstLabel}" Text="Losse screenshot maken" VerticalAlignment="Center" />
+            <controls:HotkeyBox Grid.Row="2" Grid.Column="1" Hotkey="{Binding ScreenshotHotkey}" VerticalAlignment="Center" AutomationProperties.Name="Sneltoets voor een losse screenshot" />
+        </Grid>
+        <StackPanel MinHeight="28" Margin="0,8,0,0">
+            <TextBlock Style="{StaticResource TekstFout}" Text="{Binding HotkeyError}" AutomationProperties.LiveSetting="Assertive" />
+            <TextBlock Style="{StaticResource TekstFout}" Text="{Binding Error}" />
+        </StackPanel>
+        <DockPanel Margin="0,16,0,0" LastChildFill="False">
+            <Button DockPanel.Dock="Left" Style="{StaticResource KnopTweede}" Content="Standaard herstellen" Click="OnReset" />
+            <Button DockPanel.Dock="Right" Style="{StaticResource KnopHoofd}" Content="Klaar" IsCancel="True" />
+        </DockPanel>
+    </StackPanel>
+</Window>

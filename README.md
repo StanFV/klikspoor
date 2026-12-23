@@ -4,7 +4,7 @@ Probeer het in je browser: https://stanfv.github.io/klikspoor/
 
 Klikspoor is een Windows-programma dat tijdens het klikken screenshots maakt en die omzet in een bewerkbaar stappenplan. Alles blijft op je eigen computer: geen account, geen cloud en geen netwerkverkeer.
 
-Deze versie is in ontwikkeling. Fase 0 en 1 zijn klaar: de huisstijl en de opnamekern. Je kunt opnemen en de beelden bekijken, maar nog niet bewerken of exporteren.
+Deze versie is in ontwikkeling. Fase 0, 1 en 2 zijn klaar: de huisstijl, de opnamekern en de opnamebalk met stapteksten. Je kunt opnemen en de beelden bekijken, maar nog niet bewerken of exporteren.
 
 ## Bouwen
 
@@ -15,6 +15,18 @@ dotnet build Klikspoor.sln
 dotnet test Klikspoor.sln
 dotnet run --project src/Klikspoor.App
 ```
+
+## Opnemen
+
+Klik op Opname starten. Na drie tellen legt Klikspoor elke klik vast. De opnamebalk en de ring om je klik komen nooit op een screenshot. Versleep de balk of dubbelklik erop voor een kleinere vorm. Klikspoor onthoudt de plek.
+
+| Actie | Sneltoets |
+|---|---|
+| Opname starten of stoppen | Ctrl + Alt + R |
+| Pauzeren of verdergaan | Ctrl + Alt + H |
+| Losse screenshot maken | Ctrl + Alt + F |
+
+Je kunt de sneltoetsen aanpassen. Kies vooraf of je het hele scherm of alleen het venster in beeld wilt.
 
 ## Opslag en privacy
 

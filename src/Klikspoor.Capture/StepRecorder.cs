@@ -56,6 +56,9 @@ public sealed class StepRecorder
     /// <summary>Raised on a background thread with the new number of steps.</summary>
     public event Action<int>? StepCountChanged;
 
+    /// <summary>Raised on a background thread after the screenshot of a click, with its place on the virtual desktop.</summary>
+    public event Action<PixelPoint>? ClickCaptured;
+
     /// <summary>Raised on a background thread when a click could not become a step.</summary>
     public event Action? StepFailed;
 
@@ -117,6 +120,7 @@ public sealed class StepRecorder
         {
             var id = lastClickStep;
             saveQueue.Add(() => MarkDoubleClick(id));
+            ClickCaptured?.Invoke(click.Position);
             return;
         }
 
@@ -125,6 +129,7 @@ public sealed class StepRecorder
         // Start searching before the screenshot: the element may be gone right after the click.
         var lookup = elements.Find(click.Position);
         Capture(step, lookup, () => capturer.CaptureClick(click.Position), click.Position);
+        ClickCaptured?.Invoke(click.Position);
     }
 
     private void CaptureScreenshot() =>

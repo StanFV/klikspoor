@@ -11,97 +11,152 @@ using Klikspoor.Core.Storage;
 
 namespace Klikspoor.App.ViewModels;
 
-public sealed partial class MainViewModel(GuideStore store, RenderPalette palette) : ObservableObject
+public enum RecordingState
+{
+    Idle,
+    Countdown,
+    Recording,
+    Paused,
+    Saving,
+}
+
+public sealed partial class MainViewModel(GuideStore store, SettingsViewModel settings, RenderPalette palette) : ObservableObject
 {
     private const int PreviewWidth = 960;
+    private const int CountdownSeconds = 3;
 
     private readonly ElementFinder elements = new();
+    private CancellationTokenSource? countdownCancellation;
     private MouseHook? hook;
     private StepRecorder? recorder;
     private ScreenCapturer? capturer;
     private int failedSteps;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(StartCommand), nameof(StopCommand))]
-    [NotifyPropertyChangedFor(nameof(Status), nameof(IsIdle), nameof(HasPreviews))]
-    private bool isRecording;
+    [NotifyCanExecuteChangedFor(nameof(StartCommand), nameof(StopCommand), nameof(CancelCountdownCommand), nameof(TogglePauseCommand), nameof(TakeScreenshotCommand), nameof(RemoveLastStepCommand))]
+    [NotifyPropertyChangedFor(nameof(IsActive), nameof(HasPreviews), nameof(Status), nameof(BarTitle), nameof(BarText))]
+    private RecordingState state;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(StartCommand), nameof(StopCommand))]
-    [NotifyPropertyChangedFor(nameof(Status))]
-    private bool isBusy;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Status))]
+    [NotifyCanExecuteChangedFor(nameof(RemoveLastStepCommand))]
+    [NotifyPropertyChangedFor(nameof(Status), nameof(BarTitle), nameof(BarText))]
     private int stepCount;
+
+    [ObservableProperty]
+    private int countdown;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Status))]
     private bool isFinished;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasError))]
+    [NotifyPropertyChangedFor(nameof(HasError), nameof(BarText))]
     private string error = "";
+
+    /// <summary>Raised on the interface thread with the place of a captured click.</summary>
+    public event Action<PixelPoint>? ClickCaptured;
+
+    public SettingsViewModel Settings => settings;
 
     public ObservableCollection<StepPreview> Previews { get; } = [];
 
-    public bool IsIdle => !IsRecording;
+    /// <summary>From the countdown until everything has been saved.</summary>
+    public bool IsActive => State != RecordingState.Idle;
 
     public bool HasError => Error.Length > 0;
 
-    public bool HasPreviews => !IsRecording && Previews.Count > 0;
+    public bool HasPreviews => !IsActive && Previews.Count > 0;
 
-    public string Status => (IsRecording, IsBusy, IsFinished, StepCount) switch
+    public string Status => (IsFinished, StepCount) switch
     {
-        (true, true, _, _) => "De laatste beelden worden opgeslagen",
-        (true, _, _, 0) => "Opname loopt",
-        (true, _, _, _) => $"Stap {StepCount} vastgelegd",
-        (_, _, true, 0) => "Er zijn geen stappen vastgelegd",
-        (_, _, true, 1) => "Je opname met 1 stap is klaar",
-        (_, _, true, _) => $"Je opname met {StepCount} stappen is klaar",
+        (true, 0) => "Er zijn geen stappen vastgelegd",
+        (true, 1) => "Je opname met 1 stap is klaar",
+        (true, _) => $"Je opname met {StepCount} stappen is klaar",
         _ => "Klikspoor legt elke klik vast, op elk scherm.",
     };
 
-    private bool CanStart => !IsRecording && !IsBusy;
+    public string BarTitle => State == RecordingState.Saving ? "Opslaan" : StepCount == 0 ? "Opname aan" : $"Stap {StepCount}";
 
-    private bool CanStop => IsRecording && !IsBusy;
+    public string BarText => State == RecordingState.Saving ? "nog even"
+        : HasError ? "niet opgeslagen"
+        : StepCount == 0 ? "nog geen stap" : "vastgelegd";
+
+    private bool CanStart => State == RecordingState.Idle;
+
+    private bool IsCountingDown => State == RecordingState.Countdown;
+
+    private bool CanStop => State is RecordingState.Recording or RecordingState.Paused;
+
+    private bool CanTakeScreenshot => State == RecordingState.Recording;
+
+    private bool CanRemoveLastStep => State == RecordingState.Recording && StepCount > 0;
 
     [RelayCommand(CanExecute = nameof(CanStart))]
-    private void Start()
+    private async Task StartAsync()
     {
         Previews.Clear();
         Error = "";
         failedSteps = 0;
         StepCount = 0;
         IsFinished = false;
+        Countdown = CountdownSeconds;
+        State = RecordingState.Countdown;
 
+        using var cancellation = countdownCancellation = new CancellationTokenSource();
+        try
+        {
+            // Uses the time to wake up the browsers, so the first click has a name too.
+            elements.Prepare();
+            while (Countdown > 0)
+            {
+                await Task.Delay(1000, cancellation.Token);
+                Countdown--;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            State = RecordingState.Idle;
+            return;
+        }
+        finally
+        {
+            countdownCancellation = null;
+        }
+
+        StartRecording();
+    }
+
+    [RelayCommand(CanExecute = nameof(IsCountingDown))]
+    private void CancelCountdown() => countdownCancellation?.Cancel();
+
+    private void StartRecording()
+    {
         var guide = new Guide { Title = $"Handleiding {DateTime.Now:dd-MM-yyyy HH:mm}" };
-        var newCapturer = new ScreenCapturer(CaptureMode.Screen);
+        var newCapturer = new ScreenCapturer(settings.Current.CaptureMode);
         var newRecorder = new StepRecorder(
             guide, store, newCapturer, elements, DoubleClickDetector.FromWindowsSettings(), OwnWindows.Contains);
         var ui = SynchronizationContext.Current!;
         newRecorder.StepCountChanged += count => ui.Post(_ => StepCount = count, null);
         newRecorder.StepFailed += () => ui.Post(_ => ReportFailedStep(), null);
+        newRecorder.ClickCaptured += point => ui.Post(_ => ClickCaptured?.Invoke(point), null);
 
-        // Takes this window out of the screenshots before the first click.
-        IsRecording = true;
         try
         {
             newCapturer.Prepare();
-            elements.Prepare();
             hook = new MouseHook(newRecorder.AddClick);
         }
         catch (Win32Exception)
         {
             _ = newRecorder.CompleteAsync();
             newCapturer.Dispose();
-            IsRecording = false;
+            State = RecordingState.Idle;
             Error = "Windows staat het opnemen niet toe. Vraag je IT-afdeling of beveiligingssoftware dit blokkeert.";
             return;
         }
 
         recorder = newRecorder;
         capturer = newCapturer;
+        State = RecordingState.Recording;
     }
 
     [RelayCommand(CanExecute = nameof(CanStop))]
@@ -112,7 +167,7 @@ public sealed partial class MainViewModel(GuideStore store, RenderPalette palett
             return;
         }
 
-        IsBusy = true;
+        State = RecordingState.Saving;
         try
         {
             hook.Dispose();
@@ -121,7 +176,8 @@ public sealed partial class MainViewModel(GuideStore store, RenderPalette palett
             await recorder.CompleteAsync();
             StepCount = guide.Steps.Count;
             IsFinished = true;
-            IsRecording = false;
+            RemoveEmptyRecording(guide);
+            State = RecordingState.Idle;
             await ShowPreviewsAsync(guide);
         }
         finally
@@ -129,8 +185,35 @@ public sealed partial class MainViewModel(GuideStore store, RenderPalette palett
             recorder = null;
             capturer?.Dispose();
             capturer = null;
-            IsRecording = false;
-            IsBusy = false;
+            State = RecordingState.Idle;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanStop))]
+    private void TogglePause()
+    {
+        if (recorder is not null)
+        {
+            State = State == RecordingState.Paused ? RecordingState.Recording : RecordingState.Paused;
+            recorder.IsPaused = State == RecordingState.Paused;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanTakeScreenshot))]
+    private void TakeScreenshot() => recorder?.AddScreenshot();
+
+    [RelayCommand(CanExecute = nameof(CanRemoveLastStep))]
+    private void RemoveLastStep() => recorder?.RemoveLastStep();
+
+    private void RemoveEmptyRecording(Guide guide)
+    {
+        try
+        {
+            store.DeleteIfEmpty(guide);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // An empty folder does no harm.
         }
     }
 
@@ -156,8 +239,8 @@ public sealed partial class MainViewModel(GuideStore store, RenderPalette palett
     {
         failedSteps++;
         Error = failedSteps == 1
-            ? "1 klik is niet opgeslagen. Is de schijf vol?"
-            : $"{failedSteps} klikken zijn niet opgeslagen. Is de schijf vol?";
+            ? "1 stap is niet opgeslagen. Is de schijf vol?"
+            : $"{failedSteps} stappen zijn niet opgeslagen. Is de schijf vol?";
     }
 }
 

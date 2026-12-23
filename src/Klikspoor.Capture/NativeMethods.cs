@@ -26,6 +26,12 @@ internal static class NativeMethods
     public const int GWL_EXSTYLE = -20;
     public const long WS_CAPTION = 0x00C00000;
     public const long WS_EX_NOACTIVATE = 0x08000000;
+    public const long WS_EX_TOOLWINDOW = 0x00000080;
+    public const long WS_EX_TRANSPARENT = 0x00000020;
+    public const uint SWP_NOSIZE = 0x0001;
+    public const uint SWP_NOZORDER = 0x0004;
+    public const uint SWP_NOACTIVATE = 0x0010;
+    public const uint MONITOR_DEFAULTTONULL = 0;
     public const int DWMWA_EXTENDED_FRAME_BOUNDS = 9;
     public const uint MOD_ALT = 1;
     public const uint MOD_CONTROL = 2;
@@ -119,6 +125,12 @@ internal static class NativeMethods
 
     [DllImport("kernel32.dll", EntryPoint = "GetModuleHandleW", CharSet = CharSet.Unicode)]
     public static extern nint GetModuleHandle(string? name);
+
+    [DllImport("user32.dll")]
+    public static extern bool GetWindowRect(nint window, out RECT rect);
+
+    [DllImport("user32.dll")]
+    public static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
 
     [DllImport("user32.dll")]
     public static extern nint WindowFromPoint(POINT point);

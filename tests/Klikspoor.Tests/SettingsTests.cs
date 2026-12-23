@@ -18,6 +18,8 @@ public sealed class SettingsTests : IDisposable
         {
             CaptureMode = CaptureMode.ActiveWindow,
             PauseHotkey = null,
+            BarPosition = new PixelPoint(-1400, 900),
+            IsBarCompact = true,
             StartStopHotkey = new Hotkey(true, true, false, 'K'),
         };
 
@@ -42,10 +44,10 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(true, false, true, 0x78, true, "Ctrl+Shift+F9")]
-    [InlineData(false, true, false, 'K', true, "Alt+K")]
-    [InlineData(false, false, true, 'K', false, "Shift+K")]
-    [InlineData(true, false, false, 0xBC, false, "Ctrl+")]
+    [InlineData(true, false, true, 0x78, true, "Ctrl + Shift + F9")]
+    [InlineData(false, true, false, 'K', true, "Alt + K")]
+    [InlineData(false, false, true, 'K', false, "Shift + K")]
+    [InlineData(true, false, false, 0xBC, false, "Ctrl + ")]
     public void HotkeysNeedCtrlOrAltAndAKnownKey(bool control, bool alt, bool shift, int key, bool valid, string text)
     {
         var hotkey = new Hotkey(control, alt, shift, key);

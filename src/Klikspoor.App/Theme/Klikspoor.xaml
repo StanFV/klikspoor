@@ -6,6 +6,7 @@
   <Color x:Key="NachtColor">#2A1338</Color>
   <Color x:Key="KlikColor">#D3145A</Color>
   <Color x:Key="KlikOpDonkerColor">#FF5A92</Color>
+  <Color x:Key="WitColor">#FFFFFF</Color>
   <Color x:Key="ZoomColor">#00757A</Color>
 
   <SolidColorBrush x:Key="NachtBrush" Color="{StaticResource NachtColor}" />
@@ -21,7 +22,7 @@
   <SolidColorBrush x:Key="FoutPressedTextBrush" Color="#7C2D12" />
   <SolidColorBrush x:Key="FoutTintBrush" Color="#FCE9DF" />
   <SolidColorBrush x:Key="FoutPressedBrush" Color="#F7D3C1" />
-  <SolidColorBrush x:Key="WitBrush" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="WitBrush" Color="{StaticResource WitColor}" />
   <SolidColorBrush x:Key="NevelBrush" Color="#F6F3F8" />
   <SolidColorBrush x:Key="NevelDiepBrush" Color="#EAE3EF" />
   <SolidColorBrush x:Key="LijnBrush" Color="#DFD7E5" />
@@ -216,6 +217,54 @@
       <Trigger Property="IsPressed" Value="True"><Setter Property="Background" Value="{StaticResource NachtBrush}" /></Trigger>
       <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{StaticResource HalteLeegBrush}" /></Trigger>
     </Style.Triggers>
+  </Style>
+
+  <!-- Vierkante knop met alleen een icoon, voor de opnamebalk -->
+  <Style x:Key="KnopIcoonOpDonker" TargetType="Button" BasedOn="{StaticResource KnopOpDonker}">
+    <Setter Property="Width" Value="44" />
+    <Setter Property="Height" Value="44" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style x:Key="IcoonKlein" TargetType="Path" BasedOn="{StaticResource Icoon}">
+    <Setter Property="Width" Value="20" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="StrokeThickness" Value="2" />
+    <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+  </Style>
+  <Geometry x:Key="IcoonTerug">M7,4 L3,8 L7,12 M3,8 H12 A5,5 0 0 1 12,17 H9</Geometry>
+  <Geometry x:Key="IcoonPauze">F1 M5,4 H9 V16 H5 Z M11,4 H15 V16 H11 Z</Geometry>
+  <Geometry x:Key="IcoonVerder">F1 M6,4 L16,10 L6,16 Z</Geometry>
+  <Geometry x:Key="IcoonStop">F1 M4,4 H16 V16 H4 Z</Geometry>
+
+  <!-- Keuze uit een paar mogelijkheden naast elkaar -->
+  <Style x:Key="KeuzeVlak" TargetType="Border">
+    <Setter Property="Background" Value="{StaticResource NevelBrush}" />
+    <Setter Property="CornerRadius" Value="{StaticResource RadiusKnop}" />
+    <Setter Property="Padding" Value="4" />
+  </Style>
+  <Style x:Key="Keuze" TargetType="RadioButton">
+    <Setter Property="FontFamily" Value="{StaticResource KlikspoorFont}" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="Foreground" Value="{StaticResource NachtBrush}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource KlikspoorFocus}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Border x:Name="Vlak" Background="Transparent" CornerRadius="6" MinHeight="40" Padding="16,0">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Vlak" Property="Background" Value="{StaticResource LijnBrush}" /></Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Vlak" Property="Background" Value="{StaticResource NachtBrush}" />
+              <Setter Property="Foreground" Value="{StaticResource WitBrush}" />
+              <Setter Property="FontWeight" Value="Bold" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
   </Style>
 
   <!-- Invoerveld -->

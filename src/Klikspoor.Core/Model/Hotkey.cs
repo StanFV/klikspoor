@@ -20,5 +20,5 @@ public sealed record Hotkey(bool Control, bool Alt, bool Shift, int VirtualKey)
     };
 
     public override string ToString() =>
-        (Control ? "Ctrl+" : "") + (Alt ? "Alt+" : "") + (Shift ? "Shift+" : "") + KeyName;
+        (Control ? "Ctrl + " : "") + (Alt ? "Alt + " : "") + (Shift ? "Shift + " : "") + KeyName;
 }

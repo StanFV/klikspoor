@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:Klikspoor.App.Controls"
         Title="Klikspoor" Icon="Assets/klikspoor.ico" Width="600" SizeToContent="Height" ResizeMode="CanMinimize"
-        WindowStartupLocation="CenterScreen" Topmost="{Binding IsRecording, Mode=OneWay}" Style="{StaticResource Venster}">
+        WindowStartupLocation="CenterScreen" Style="{StaticResource Venster}">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="WhenTrue" />
     </Window.Resources>
@@ -15,29 +15,43 @@
                     <controls:Wordmark FontSize="24" Foreground="{StaticResource WitBrush}" Margin="6,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
 
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,24" MinHeight="24">
-                    <Ellipse Width="20" Height="20" Margin="0,0,12,0" Stroke="{StaticResource KlikOpDonkerBrush}" StrokeThickness="5"
-                             Visibility="{Binding IsRecording, Converter={StaticResource WhenTrue}}" />
-                    <TextBlock Style="{StaticResource TekstTitel}" Foreground="{StaticResource WitBrush}" Text="{Binding Status}"
-                               VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                <TextBlock Style="{StaticResource TekstTitel}" Foreground="{StaticResource WitBrush}" Text="{Binding Status}" Margin="0,0,0,24"
+                           AutomationProperties.LiveSetting="Polite" />
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource KnopHoofd}" FocusVisualStyle="{StaticResource KlikspoorFocusOpDonker}" MinHeight="56" Padding="28,0"
+                            Command="{Binding StartCommand}" AutomationProperties.Name="Opname starten">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="14" Height="14" Margin="0,0,12,0" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                            <TextBlock Text="Opname starten" FontSize="18" FontWeight="Bold" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Style="{StaticResource TekstBasis}" Foreground="{StaticResource TekstOpDonkerZachtBrush}" Text="{Binding Settings.StartHint}"
+                               Margin="18,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
-
-                <Grid HorizontalAlignment="Left">
-                    <Button Style="{StaticResource KnopHoofd}" FocusVisualStyle="{StaticResource KlikspoorFocusOpDonker}" Content="Opname _starten"
-                            Command="{Binding StartCommand}" Visibility="{Binding IsIdle, Converter={StaticResource WhenTrue}}" />
-                    <Button Style="{StaticResource KnopHoofd}" FocusVisualStyle="{StaticResource KlikspoorFocusOpDonker}" Content="Opname s_toppen"
-                            Command="{Binding StopCommand}" Visibility="{Binding IsRecording, Converter={StaticResource WhenTrue}}" />
-                </Grid>
             </StackPanel>
         </Border>
 
-        <Border Style="{StaticResource MeldingFout}" Margin="32,24" Visibility="{Binding HasError, Converter={StaticResource WhenTrue}}">
+        <Border Style="{StaticResource MeldingFout}" Margin="32,24,32,0" Visibility="{Binding HasError, Converter={StaticResource WhenTrue}}">
             <DockPanel>
                 <Path DockPanel.Dock="Left" Style="{StaticResource Icoon}" Stroke="{StaticResource FoutBrush}" Data="{StaticResource IcoonFout}" />
                 <TextBlock Style="{StaticResource TekstBasis}" Text="{Binding Error}" Margin="12,0" VerticalAlignment="Center"
                            AutomationProperties.LiveSetting="Assertive" />
             </DockPanel>
         </Border>
+
+        <DockPanel Margin="32,24" LastChildFill="False">
+            <StackPanel DockPanel.Dock="Left">
+                <TextBlock Style="{StaticResource TekstLabel}" Text="Wat komt er in beeld?" Margin="0,0,0,8" />
+                <Border Style="{StaticResource KeuzeVlak}">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Style="{StaticResource Keuze}" GroupName="CaptureMode" Content="Het hele scherm" IsChecked="{Binding Settings.CaptureScreen}" />
+                        <RadioButton Style="{StaticResource Keuze}" GroupName="CaptureMode" Content="Alleen het venster" IsChecked="{Binding Settings.CaptureActiveWindow}" Margin="4,0,0,0" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+            <Button DockPanel.Dock="Right" Style="{StaticResource KnopTweede}" Content="Sneltoetsen" Click="OnSettings" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+        </DockPanel>
+        <TextBlock Style="{StaticResource TekstFout}" Text="{Binding Settings.HotkeyError}" Margin="32,0,32,24" Visibility="{Binding Settings.HasHotkeyError, Converter={StaticResource WhenTrue}}" />
 
         <!-- Temporary check of the images and click positions. The editor replaces this in phase 3. -->
         <ScrollViewer Height="420" Background="{StaticResource NevelBrush}" VerticalScrollBarVisibility="Auto"
