@@ -63,8 +63,7 @@
                     </Button>
                     <CheckBox x:Name="PropertiesButton" Visibility="Collapsed" Margin="0,0,8,0" Checked="OnPropertiesToggled" Unchecked="OnPropertiesToggled" Content="Eigenschappen" Style="{StaticResource KnopKeuze}" />
                     <Button Style="{StaticResource KnopTweede}" Padding="18,0" Content="Stappen opnemen" Command="{Binding RecordStepsCommand}" ToolTip="Neem verder op. De nieuwe stappen komen achteraan." />
-                    <!-- Phase 4 brings the export. -->
-                    <Button Style="{StaticResource KnopHoofd}" Content="Exporteren" IsEnabled="False" Margin="8,0,0,0" ToolTip="Exporteren komt in de volgende versie." ToolTipService.ShowOnDisabled="True" />
+                    <Button Style="{StaticResource KnopHoofd}" Content="Exporteren" Click="OnExport" IsEnabled="{Binding HasStep}" Margin="8,0,0,0" />
                 </StackPanel>
                 <StackPanel Margin="12,0" VerticalAlignment="Center">
                     <!-- The first column shrinks, so a long title makes room for the pencil. -->

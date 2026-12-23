@@ -18,5 +18,5 @@ dotnet run --project src/Klikspoor.App
 - Interface en documentatie in het Nederlands, code en namen in het Engels. De sleutels in het thema zijn Nederlands, net als in het ontwerp.
 - Geen gedachtestreepjes in teksten en geen komma voor "en" in een opsomming.
 - Geen netwerkverkeer, geen toetsaanslagen vastleggen en geen elementnamen, venstertitels of beelden in logs.
-- Meld de licentie van een nieuw pakket voordat je het toevoegt. PDFsharp-MigraDoc blijft op 6.2.4 (daarna AGPL) en WiX op 5.0.2 (daarna betaald).
+- Meld de licentie van een nieuw pakket voordat je het toevoegt. PDFsharp blijft op 6.2.4 (daarna AGPL) en WiX op 5.0.2 (daarna betaald).
 - Commit per afgerond onderdeel, zonder Claude als auteur of co-auteur. Push alleen op verzoek.

@@ -9,6 +9,7 @@ using Klikspoor.Core.Editing;
 using Klikspoor.Core.Model;
 using Klikspoor.Core.Rendering;
 using Klikspoor.Core.Storage;
+using Klikspoor.Export;
 
 namespace Klikspoor.App.ViewModels;
 
@@ -526,6 +527,10 @@ public sealed partial class EditorViewModel : ObservableObject
 
     [RelayCommand(CanExecute = nameof(CanRedo))]
     private void Redo() => Restore(history.Redo);
+
+    /// <summary>Exports what is on the screen now, also when it has not been saved yet.</summary>
+    public ExportViewModel CreateExport(ExportStyle style, SettingsViewModel settings) =>
+        new(GuideHistory.Copy(Guide), Guide.Steps.FindIndex(s => s.Id == Step?.Id), store, style, settings);
 
     /// <summary>Saves at once and says whether that worked.</summary>
     public bool Save()

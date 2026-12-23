@@ -10,6 +10,7 @@ using Klikspoor.Capture;
 using Klikspoor.Core.Model;
 using Klikspoor.Core.Rendering;
 using Klikspoor.Core.Storage;
+using Klikspoor.Export;
 
 namespace Klikspoor.App;
 
@@ -137,7 +138,8 @@ public partial class MainWindow : Window
     {
         editor = new EditorViewModel(guide, store, palette);
         editor.RecordRequested += OnRecordRequested;
-        editorWindow = new EditorWindow(editor);
+        editorWindow = new EditorWindow(
+            editor, new ExportStyle(palette, (Color)FindResource("LijnBeeldColor"), (Color)FindResource("SchemerColor")), viewModel.Settings);
         editorWindow.Closed += async (_, _) =>
         {
             editor = null;

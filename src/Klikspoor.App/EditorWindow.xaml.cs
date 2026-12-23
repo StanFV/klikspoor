@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Klikspoor.App.ViewModels;
+using Klikspoor.Export;
 
 namespace Klikspoor.App;
 
@@ -15,11 +16,15 @@ public partial class EditorWindow : Window
     private const double ToolNamesWidth = 1000;
 
     private readonly EditorViewModel editor;
+    private readonly ExportStyle exportStyle;
+    private readonly SettingsViewModel settings;
     private Point? dragStart;
 
-    public EditorWindow(EditorViewModel editor)
+    public EditorWindow(EditorViewModel editor, ExportStyle exportStyle, SettingsViewModel settings)
     {
         this.editor = editor;
+        this.exportStyle = exportStyle;
+        this.settings = settings;
         InitializeComponent();
         Width = Math.Min(Width, SystemParameters.WorkArea.Width);
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
@@ -66,6 +71,9 @@ public partial class EditorWindow : Window
         editor.CleanUp();
         base.OnClosed(e);
     }
+
+    private void OnExport(object sender, RoutedEventArgs e) =>
+        new ExportWindow(editor.CreateExport(exportStyle, settings)) { Owner = this }.ShowDialog();
 
     private void OnBack(object sender, RoutedEventArgs e) => Close();
 

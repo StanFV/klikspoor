@@ -14,6 +14,9 @@ public sealed record AppSettings
     public PixelPoint? BarPosition { get; init; }
 
     public bool IsBarCompact { get; init; }
+
+    /// <summary>Whether exports say that they were made with Klikspoor.</summary>
+    public bool ShowsCredit { get; init; } = true;
 }
 
 public enum CaptureMode

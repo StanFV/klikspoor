@@ -15,6 +15,7 @@
   <ItemGroup>
     <Using Include="Xunit" />
     <ProjectReference Include="..\..\src\Klikspoor.Core\Klikspoor.Core.csproj" />
+    <ProjectReference Include="..\..\src\Klikspoor.Export\Klikspoor.Export.csproj" />
     <ProjectReference Include="..\..\src\Klikspoor.Capture\Klikspoor.Capture.csproj" />
   </ItemGroup>
 

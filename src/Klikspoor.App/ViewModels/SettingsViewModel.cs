@@ -65,6 +65,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     public void SaveBar(PixelPoint position, bool isCompact) =>
         Update(Current with { BarPosition = position, IsBarCompact = isCompact });
 
+    public void SaveCredit(bool isShown) => Update(Current with { ShowsCredit = isShown });
+
     public void ResetHotkeys()
     {
         var standard = new AppSettings();

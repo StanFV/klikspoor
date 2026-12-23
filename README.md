@@ -4,7 +4,7 @@ Probeer het in je browser: https://stanfv.github.io/klikspoor/
 
 Klikspoor is een Windows-programma dat tijdens het klikken screenshots maakt en die omzet in een bewerkbaar stappenplan. Alles blijft op je eigen computer: geen account, geen cloud en geen netwerkverkeer.
 
-Deze versie is in ontwikkeling. Fase 0 tot en met 3 zijn klaar: je kunt opnemen en bewerken, maar nog niet exporteren.
+Deze versie is in ontwikkeling. Fase 0 tot en met 4 zijn klaar: je kunt opnemen, bewerken en exporteren. Het nieuwe startscherm en eigen sjablonen volgen nog.
 
 ## Bouwen
 
@@ -39,6 +39,16 @@ Na het stoppen opent de editor. Alles wordt automatisch opgeslagen.
 
 Bewerken verandert het originele PNG-bestand niet. Alleen "Blur definitief toepassen" overschrijft het.
 
+## Exporteren
+
+- **PDF:** om te delen of te printen. Een stap blijft waar mogelijk op één pagina.
+- **Word:** met bewerkbare tekst. De stapnummers passen zich aan als je een stap weghaalt. Zonder Atkinson Hyperlegible Next op de computer gebruikt Word Segoe UI.
+- **HTML:** één bestand met de afbeeldingen en het lettertype erin.
+- **PNG:** een map met alleen de afbeeldingen.
+- **Klembord:** de hele handleiding of alleen de gekozen stap.
+
+Een blur zit in de pixels van de export en is daar niet weg te halen. Vensternamen gaan niet mee.
+
 ## Opslag en privacy
 
 Opnames staan in `%LOCALAPPDATA%\Klikspoor.Open\Guides`, met per opname een map met `guide.json` en de originele PNG-bestanden. De beelden tonen alles wat op het aangeklikte scherm stond. Klikspoor legt geen toetsaanslagen vast en maakt geen netwerkverbinding.
@@ -56,6 +66,6 @@ Opnames staan in `%LOCALAPPDATA%\Klikspoor.Open\Guides`, met per opname een map 
 
 ## Licentie
 
-De code valt onder de [MIT-licentie](LICENSE). Het programma gebruikt CommunityToolkit.Mvvm (MIT) en de tests gebruiken xUnit (Apache 2.0).
+De code valt onder de [MIT-licentie](LICENSE). Het programma gebruikt CommunityToolkit.Mvvm, DocumentFormat.OpenXml en PDFsharp 6.2.4 (alle drie MIT) en de tests gebruiken xUnit (Apache 2.0).
 
 Atkinson Hyperlegible Next valt onder de SIL Open Font License. Zie `src/Klikspoor.App/Fonts/OFL.txt`.

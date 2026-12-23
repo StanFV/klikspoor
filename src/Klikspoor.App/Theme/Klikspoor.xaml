@@ -6,6 +6,8 @@
   <Color x:Key="NachtColor">#2A1338</Color>
   <Color x:Key="KlikColor">#D3145A</Color>
   <Color x:Key="KlikOpDonkerColor">#FF5A92</Color>
+  <Color x:Key="LijnBeeldColor">#C9BED1</Color>
+  <Color x:Key="SchemerColor">#65586F</Color>
   <Color x:Key="WitColor">#FFFFFF</Color>
   <Color x:Key="ZoomColor">#00757A</Color>
 
@@ -26,10 +28,10 @@
   <SolidColorBrush x:Key="NevelBrush" Color="#F6F3F8" />
   <SolidColorBrush x:Key="NevelDiepBrush" Color="#EAE3EF" />
   <SolidColorBrush x:Key="LijnBrush" Color="#DFD7E5" />
-  <SolidColorBrush x:Key="LijnBeeldBrush" Color="#C9BED1" />
+  <SolidColorBrush x:Key="LijnBeeldBrush" Color="{StaticResource LijnBeeldColor}" />
   <SolidColorBrush x:Key="HalteLeegBrush" Color="#A497AE" />
   <SolidColorBrush x:Key="VeldrandBrush" Color="#8F8199" />
-  <SolidColorBrush x:Key="SchemerBrush" Color="#65586F" />
+  <SolidColorBrush x:Key="SchemerBrush" Color="{StaticResource SchemerColor}" />
   <SolidColorBrush x:Key="TekstOpDonkerZachtBrush" Color="#DDD0E5" />
   <SolidColorBrush x:Key="UitVlakBrush" Color="#E8E2EC" />
   <SolidColorBrush x:Key="UitTekstBrush" Color="#776A81" />
@@ -301,6 +303,43 @@
             <Trigger Property="Validation.HasError" Value="True">
               <Setter TargetName="Rand" Property="BorderBrush" Value="{StaticResource FoutBrush}" />
               <Setter TargetName="Rand" Property="BorderThickness" Value="2.5" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Keuze met uitleg eronder. De Tag is de uitleg. -->
+  <Style x:Key="Optie" TargetType="RadioButton">
+    <Setter Property="FontFamily" Value="{StaticResource KlikspoorFont}" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="Foreground" Value="{StaticResource NachtBrush}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource KlikspoorFocus}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Border x:Name="Vlak" MinHeight="64" Padding="14,8" CornerRadius="{StaticResource RadiusKnop}" BorderThickness="1.5"
+                  BorderBrush="{StaticResource LijnBrush}" Background="{StaticResource WitBrush}">
+            <DockPanel>
+              <Grid Width="20" Height="20" Margin="0,0,12,0">
+                <Ellipse x:Name="Rand" Stroke="{StaticResource VeldrandBrush}" StrokeThickness="1.5" />
+                <Ellipse x:Name="Punt" Margin="5" Fill="{StaticResource NachtBrush}" Visibility="Collapsed" />
+              </Grid>
+              <StackPanel VerticalAlignment="Center">
+                <ContentPresenter TextElement.FontWeight="SemiBold" />
+                <TextBlock Style="{StaticResource TekstBijschrift}" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" />
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Vlak" Property="Background" Value="{StaticResource NevelBrush}" /></Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Vlak" Property="BorderBrush" Value="{StaticResource NachtBrush}" />
+              <Setter TargetName="Vlak" Property="Background" Value="{StaticResource NevelBrush}" />
+              <Setter TargetName="Rand" Property="Stroke" Value="{StaticResource NachtBrush}" />
+              <Setter TargetName="Punt" Property="Visibility" Value="Visible" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
