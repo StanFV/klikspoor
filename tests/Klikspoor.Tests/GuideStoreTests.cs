@@ -68,18 +68,31 @@ public sealed class GuideStoreTests : IDisposable
     }
 
     [Fact]
-    public void ReadsAMarkerFromAnEarlierVersion()
+    public void AddedStepsMoveWithTheirImages()
     {
-        var guide = new Guide { Steps = { new Step { Marker = new ClickMarker(new PixelPoint(1, 2), 30) } } };
-        store.Save(guide);
-        var path = Path.Combine(store.GetFolder(guide.Id), "guide.json");
-        var node = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!;
-        var marker = node["steps"]![0]!["marker"]!.AsObject();
-        marker.Remove("shape");
-        marker.Remove("size");
-        File.WriteAllText(path, node.ToJsonString());
+        var target = new Guide();
+        store.Save(target);
+        var recording = new Guide { Steps = { new Step { ImageFileName = "a.png" } } };
+        store.SaveImage(recording.Id, "a.png", s => s.WriteByte(7));
+        store.Save(recording);
 
-        Assert.Equal(guide.Steps[0].Marker, store.Load(guide.Id).Steps[0].Marker);
+        Assert.Single(store.TakeSteps(recording, target.Id));
+
+        Assert.Equal([7], File.ReadAllBytes(store.GetImagePath(target.Id, "a.png")));
+        Assert.False(Directory.Exists(store.GetFolder(recording.Id)));
+    }
+
+    [Fact]
+    public void AFailedMoveKeepsTheRecording()
+    {
+        var recording = new Guide { Steps = { new Step { ImageFileName = "a.png" }, new Step { ImageFileName = "ontbreekt.png" } } };
+        store.SaveImage(recording.Id, "a.png", s => s.WriteByte(7));
+        store.Save(recording);
+
+        Assert.ThrowsAny<IOException>(() => store.TakeSteps(recording, Guid.NewGuid()));
+
+        Assert.Equal(2, store.Load(recording.Id).Steps.Count);
+        Assert.True(File.Exists(store.GetImagePath(recording.Id, "a.png")));
     }
 
     [Fact]

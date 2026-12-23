@@ -38,7 +38,7 @@
                         <Ellipse Stroke="{StaticResource KlikOpDonkerBrush}" StrokeThickness="5" />
                         <TextBlock FontSize="20" FontWeight="Bold" Text="{Binding Countdown}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Grid>
-                    <TextBlock Style="{StaticResource Titel}" Text="Opname begint zo" VerticalAlignment="Center" />
+                    <TextBlock Style="{StaticResource Titel}" Text="{Binding CountdownText}" VerticalAlignment="Center" />
                 </DockPanel>
                 <DockPanel x:Name="Recording">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">

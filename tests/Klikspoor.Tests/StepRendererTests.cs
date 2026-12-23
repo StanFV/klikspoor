@@ -41,28 +41,53 @@ public class StepRendererTests
         var step = new Step
         {
             ClickPosition = new PixelPoint(150, 100),
-            Marker = new ClickMarker(new PixelPoint(150, 100), 20, IsVisible: false),
+            Marker = new ClickMarker(MarkerShape.Ring, default, new PixelPoint(150, 100), 28, IsVisible: false),
         };
 
-        Assert.Equal(Colors.Gray, GetPixel(StepRenderer.Render(CreateImage(), step, TestPalette.Create(), 1000), 150, 100));
+        Assert.Equal(Colors.Gray, GetPixel(StepRenderer.Render(CreateImage(), step, TestPalette.Create(), 1000), 175, 100));
+    }
+
+    [Fact]
+    public void AFrameKeepsTheElementVisibleAndHasAWhiteBorder()
+    {
+        var step = new Step { ClickPosition = new PixelPoint(120, 60), ElementArea = new PixelRect(100, 50, 80, 20) };
+
+        var result = StepRenderer.Render(CreateImage(), step, TestPalette.Create(), 1000);
+
+        Assert.Equal(Colors.Gray, GetPixel(result, 120, 60));
+        Assert.Equal(Colors.Red, GetPixel(result, 120, 44));
+        Assert.Equal(Colors.White, GetPixel(result, 120, 40));
+        Assert.Equal(Colors.Gray, GetPixel(result, 120, 36));
     }
 
     [Theory]
-    [InlineData(AnnotationType.Arrow, 50, 40, 100, 0, 80, 40)]
-    [InlineData(AnnotationType.Frame, 50, 40, 100, 60, 50, 70)]
-    [InlineData(AnnotationType.Number, 50, 40, 40, 40, 55, 60)]
-    [InlineData(AnnotationType.Text, 50, 40, 80, 30, 52, 42)]
-    public void DrawsEveryAnnotationInItsColour(AnnotationType type, int x, int y, int width, int height, int testX, int testY)
+    [InlineData(AnnotationType.Arrow, 50, 40, 100, 0, 80, 40, false)]
+    [InlineData(AnnotationType.Arrow, 50, 40, 100, 0, 80, 45, true)]
+    [InlineData(AnnotationType.Frame, 50, 40, 100, 60, 52, 70, false)]
+    [InlineData(AnnotationType.Frame, 50, 40, 100, 60, 48, 70, true)]
+    [InlineData(AnnotationType.Number, 50, 40, 40, 40, 55, 60, false)]
+    [InlineData(AnnotationType.Number, 50, 40, 40, 40, 48, 60, true)]
+    public void EveryMarkHasTheClickColourAndAWhiteBorder(AnnotationType type, int x, int y, int width, int height, int testX, int testY, bool isBorder)
     {
         var step = new Step
         {
-            Annotations =
-            {
-                new Annotation { Type = type, Position = new PixelPoint(x, y), Size = new PixelSize(width, height), Color = MarkColors.Blue, Text = "1" },
-            },
+            Annotations = { new Annotation { Type = type, Position = new PixelPoint(x, y), Size = new PixelSize(width, height), Text = "1" } },
         };
 
-        Assert.Equal(Colors.Blue, GetPixel(StepRenderer.Render(CreateImage(), step, TestPalette.Create(), 1000), testX, testY));
+        Assert.Equal(isBorder ? Colors.White : Colors.Red, GetPixel(StepRenderer.Render(CreateImage(), step, TestPalette.Create(), 1000), testX, testY));
+    }
+
+    [Fact]
+    public void AThumbnailShowsTheClick()
+    {
+        var step = new Step { ClickPosition = new PixelPoint(390, 190) };
+
+        var result = StepRenderer.RenderThumbnail(CreateImage(), step, TestPalette.Create(), new PixelSize(152, 104), 24);
+
+        // The picture is cut from 400 x 200 to the right side, where the click is.
+        Assert.Equal((152, 104), (result.PixelWidth, result.PixelHeight));
+        Assert.Equal(Colors.White, GetPixel(result, 146, 98));
+        Assert.Equal(Colors.Red, GetPixel(result, 137, 98));
     }
 
     [Fact]

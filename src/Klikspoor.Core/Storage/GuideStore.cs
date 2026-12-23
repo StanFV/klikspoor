@@ -10,6 +10,9 @@ namespace Klikspoor.Core.Storage;
 /// <param name="FirstStep">For the thumbnail. Null when the guide has no steps.</param>
 public sealed record GuideSummary(Guid Id, string Title, DateTimeOffset ModifiedAt, int StepCount, string SearchText, Step? FirstStep)
 {
+    /// <summary>The name that a screen reader reads.</summary>
+    public override string ToString() => Title;
+
     /// <summary>All words must occur, in any order. Ignores capitals and accents.</summary>
     public bool Matches(string search) => search.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(word =>
         CultureInfo.InvariantCulture.CompareInfo.IndexOf(SearchText, word, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0);
@@ -79,6 +82,40 @@ public sealed class GuideStore(string rootFolder)
         }
 
         return summaries.OrderByDescending(s => s.ModifiedAt).ToList();
+    }
+
+    /// <summary>
+    /// Moves the steps of a recording into another guide. First copies every image, so a failure loses nothing:
+    /// the recording then simply stays a guide of its own.
+    /// </summary>
+    public IReadOnlyList<Step> TakeSteps(Guide recording, Guid targetId)
+    {
+        foreach (var step in recording.Steps)
+        {
+            SafeFile.Write(GetImagePath(targetId, step.ImageFileName), target =>
+            {
+                using var source = File.OpenRead(GetImagePath(recording.Id, step.ImageFileName));
+                source.CopyTo(target);
+            });
+        }
+
+        var steps = recording.Steps.ToList();
+        try
+        {
+            foreach (var step in steps)
+            {
+                DeleteImage(recording.Id, step.ImageFileName);
+            }
+
+            recording.Steps.Clear();
+            DeleteIfEmpty(recording);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The steps are safe in the other guide. A remaining copy does no harm.
+        }
+
+        return steps;
     }
 
     public void DeleteImage(Guid guideId, string fileName) => File.Delete(GetImagePath(guideId, fileName));

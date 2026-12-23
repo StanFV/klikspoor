@@ -9,19 +9,7 @@ public sealed class Annotation
     public AnnotationType Type { get; set; }
     public PixelPoint Position { get; set; }
     public PixelSize Size { get; set; }
-
-    /// <summary>A name from <see cref="MarkColors"/>.</summary>
-    public string Color { get; set; } = "";
-
     public string Text { get; set; } = "";
-}
-
-/// <summary>Names instead of colour codes, so an export template can use its own accent colour.</summary>
-public static class MarkColors
-{
-    public const string Accent = "accent";
-    public const string Blue = "blue";
-    public const string White = "white";
 }
 
 public enum AnnotationType

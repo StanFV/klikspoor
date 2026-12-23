@@ -4,7 +4,7 @@ Probeer het in je browser: https://stanfv.github.io/klikspoor/
 
 Klikspoor is een Windows-programma dat tijdens het klikken screenshots maakt en die omzet in een bewerkbaar stappenplan. Alles blijft op je eigen computer: geen account, geen cloud en geen netwerkverkeer.
 
-Deze versie is in ontwikkeling. Fase 0, 1 en 2 zijn klaar: de huisstijl, de opnamekern en de opnamebalk met stapteksten. Je kunt opnemen en de beelden bekijken, maar nog niet bewerken of exporteren.
+Deze versie is in ontwikkeling. Fase 0 tot en met 3 zijn klaar: je kunt opnemen en bewerken, maar nog niet exporteren.
 
 ## Bouwen
 
@@ -27,6 +27,17 @@ Klik op Opname starten. Na drie tellen legt Klikspoor elke klik vast. De opnameb
 | Losse screenshot maken | Ctrl + Alt + F |
 
 Je kunt de sneltoetsen aanpassen. Kies vooraf of je het hele scherm of alleen het venster in beeld wilt.
+
+## Bewerken
+
+Na het stoppen opent de editor. Alles wordt automatisch opgeslagen.
+
+- **Stappen:** versleep ze op de lijn of gebruik Alt met pijl omhoog of omlaag. Met Stappen opnemen ga je verder en met Stap toevoegen maak je één losse screenshot.
+- **Klikmarkering:** een kader om de knop als Klikspoor die herkent en anders een ring op de klikplek. Je kunt ook een nummer kiezen of de markering uitzetten.
+- **Gereedschap:** zoom, pijl, kader, tekst, nummer en blur. Klik op een onderdeel om het te verplaatsen of aan te passen.
+- **Ongedaan maken:** Ctrl + Z. Opnieuw uitvoeren: Ctrl + Y.
+
+Bewerken verandert het originele PNG-bestand niet. Alleen "Blur definitief toepassen" overschrijft het.
 
 ## Opslag en privacy
 

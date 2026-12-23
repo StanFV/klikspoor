@@ -14,7 +14,7 @@ public sealed class Step
     public double Scale { get; set; } = 1;
     public ClickButton? Button { get; set; }
 
-    /// <summary>Null means the standard marker on the click position.</summary>
+    /// <summary>Null means the standard marker: a frame around the known element, or else a ring on the click.</summary>
     public ClickMarker? Marker { get; set; }
     public string? ElementName { get; set; }
     public ElementKind? ElementType { get; set; }
@@ -26,19 +26,22 @@ public sealed class Step
     public List<Annotation> Annotations { get; set; } = [];
 }
 
-/// <param name="Position">The centre.</param>
-/// <param name="Radius">Only for a circle.</param>
-/// <param name="Color">A name from <see cref="MarkColors"/>.</param>
-/// <param name="Size">Only for the other shapes.</param>
+/// <summary>The mark on the clicked place. Every shape keeps its own place, so changing the shape loses nothing.</summary>
+/// <param name="Area">The element inside the frame, without the space around it.</param>
+/// <param name="Centre">The middle of the ring or the number.</param>
+/// <param name="Radius">The outside of the ring in image pixels. The number is smaller in proportion.</param>
+/// <param name="Space">The room between the element and the outside of the frame, in pixels at 100% scaling.</param>
 public sealed record ClickMarker(
-    PixelPoint Position, int Radius, string Color = MarkColors.Accent, bool IsVisible = true,
-    MarkerShape Shape = MarkerShape.Circle, PixelSize Size = default);
+    MarkerShape Shape, PixelRect Area, PixelPoint Centre, int Radius, int Space = ClickMarker.StandardSpace, bool IsVisible = true)
+{
+    public const int StandardSpace = 8;
+}
 
 public enum MarkerShape
 {
-    Circle,
-    Pill,
-    Rectangle,
+    Frame,
+    Ring,
+    Number,
 }
 
 public enum ClickButton
@@ -86,6 +89,9 @@ public readonly record struct PixelRect(int X, int Y, int Width, int Height)
     }
 
     public static PixelRect FromEdges(int left, int top, int right, int bottom) => new(left, top, right - left, bottom - top);
+
+    /// <summary>Makes the area larger on every side, or smaller with a negative number.</summary>
+    public PixelRect Inflate(int space) => new(X - space, Y - space, Width + 2 * space, Height + 2 * space);
 
     /// <summary>Converts a position on the virtual desktop, which may be negative, to a position inside this area.</summary>
     public PixelPoint ToRelative(PixelPoint desktopPoint) => new(

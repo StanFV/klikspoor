@@ -1,4 +1,6 @@
 using System.ComponentModel;
+using System.IO;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -17,7 +19,11 @@ public partial class MainWindow : Window
     private const int PauseId = 2;
     private const int ScreenshotId = 3;
 
+    private readonly GuideStore store = new(AppFolders.Guides);
+    private readonly RenderPalette palette;
     private readonly MainViewModel viewModel;
+    private EditorWindow? editorWindow;
+    private EditorViewModel? editor;
     private HotkeyManager? hotkeys;
     private RecordingBar? bar;
     private Queue<ClickRing> rings = [];
@@ -27,10 +33,10 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         var white = (Color)FindResource("WitColor");
-        viewModel = new MainViewModel(
-            new GuideStore(AppFolders.Guides),
-            new SettingsViewModel(new SettingsStore(AppFolders.SettingsFile)),
-            new RenderPalette((Color)FindResource("KlikColor"), (Color)FindResource("NachtColor"), white, white, (FontFamily)FindResource("KlikspoorFont")));
+        palette = new RenderPalette((Color)FindResource("KlikColor"), (Color)FindResource("NachtColor"), white, (FontFamily)FindResource("KlikspoorFont"));
+        viewModel = new MainViewModel(store, new SettingsViewModel(new SettingsStore(AppFolders.SettingsFile)));
+        viewModel.Recorded += OnRecorded;
+        Loaded += async (_, _) => await viewModel.RefreshGuidesAsync();
         viewModel.PropertyChanged += OnViewModelChanged;
         viewModel.ClickCaptured += ShowRing;
         viewModel.Settings.Changed += RegisterHotkeys;
@@ -89,6 +95,7 @@ public partial class MainWindow : Window
 
             rings = new Queue<ClickRing>(Enumerable.Range(0, 3).Select(_ => new ClickRing()).Where(r => r.IsHiddenFromCapture));
             Hide();
+            editorWindow?.Hide();
         }
         else
         {
@@ -100,11 +107,95 @@ public partial class MainWindow : Window
             }
 
             rings.Clear();
-            Show();
-            Activate();
+            Window next = editorWindow is null ? this : editorWindow;
+            next.Show();
+            next.Activate();
         }
 
         RegisterHotkeys();
+    }
+
+    private void OnRecorded(Guide guide)
+    {
+        if (editor is null)
+        {
+            OpenEditor(guide);
+            return;
+        }
+
+        try
+        {
+            editor.AddSteps(store.TakeSteps(guide, editor.Guide.Id));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            editor.ImageError = "De nieuwe stappen konden niet worden toegevoegd. Ze staan als losse handleiding in het overzicht.";
+        }
+    }
+
+    private void OpenEditor(Guide guide)
+    {
+        editor = new EditorViewModel(guide, store, palette);
+        editor.RecordRequested += OnRecordRequested;
+        editorWindow = new EditorWindow(editor);
+        editorWindow.Closed += async (_, _) =>
+        {
+            editor = null;
+            editorWindow = null;
+            Show();
+            Activate();
+            await viewModel.RefreshGuidesAsync();
+        };
+
+        // After a recording, the bar closes first and then shows this window.
+        if (!viewModel.IsActive)
+        {
+            editorWindow.Show();
+            Hide();
+        }
+    }
+
+    private async void OnRecordRequested(bool severalSteps)
+    {
+        if (severalSteps)
+        {
+            await viewModel.StartCommand.ExecuteAsync(null);
+        }
+        else
+        {
+            await viewModel.TakeSingleScreenshotAsync();
+        }
+    }
+
+    private void OnGuideClicked(object sender, MouseButtonEventArgs e)
+    {
+        // Only on a guide itself, not on the scroll bar.
+        if (e.OriginalSource is FrameworkElement { DataContext: GuideSummary summary })
+        {
+            OpenGuide(summary);
+        }
+    }
+
+    private void OnGuideKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && GuideList.SelectedItem is GuideSummary summary)
+        {
+            e.Handled = true;
+            OpenGuide(summary);
+        }
+    }
+
+    private void OpenGuide(GuideSummary summary)
+    {
+        try
+        {
+            viewModel.Error = "";
+            OpenEditor(store.Load(summary.Id));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or JsonException)
+        {
+            viewModel.Error = "Deze handleiding kan niet worden geopend.";
+        }
     }
 
     /// <summary>Takes turns, so quick clicks each keep their own ring.</summary>

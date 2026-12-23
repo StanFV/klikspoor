@@ -1,0 +1,14 @@
+<Window x:Class="Klikspoor.App.ConfirmDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Klikspoor" Icon="Assets/klikspoor.ico" Width="500" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" Style="{StaticResource Venster}">
+    <StackPanel Margin="32">
+        <TextBlock x:Name="Heading" Style="{StaticResource TekstKop}" />
+        <TextBlock x:Name="Message" Style="{StaticResource TekstBasis}" LineHeight="22" Margin="0,12,0,28" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="CancelButton" Style="{StaticResource KnopTweede}" Content="Annuleren" IsCancel="True" Margin="0,0,12,0" />
+            <Button x:Name="ConfirmButton" Style="{StaticResource KnopHoofd}" Click="OnConfirm" />
+        </StackPanel>
+    </StackPanel>
+</Window>

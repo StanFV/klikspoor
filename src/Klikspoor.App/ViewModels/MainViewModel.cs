@@ -1,12 +1,10 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
-using System.Windows.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Klikspoor.Capture;
 using Klikspoor.Core.Model;
-using Klikspoor.Core.Rendering;
 using Klikspoor.Core.Storage;
 
 namespace Klikspoor.App.ViewModels;
@@ -20,9 +18,8 @@ public enum RecordingState
     Saving,
 }
 
-public sealed partial class MainViewModel(GuideStore store, SettingsViewModel settings, RenderPalette palette) : ObservableObject
+public sealed partial class MainViewModel(GuideStore store, SettingsViewModel settings) : ObservableObject
 {
-    private const int PreviewWidth = 960;
     private const int CountdownSeconds = 3;
 
     private readonly ElementFinder elements = new();
@@ -31,10 +28,11 @@ public sealed partial class MainViewModel(GuideStore store, SettingsViewModel se
     private StepRecorder? recorder;
     private ScreenCapturer? capturer;
     private int failedSteps;
+    private bool isSingleScreenshot;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(StartCommand), nameof(StopCommand), nameof(CancelCountdownCommand), nameof(TogglePauseCommand), nameof(TakeScreenshotCommand), nameof(RemoveLastStepCommand))]
-    [NotifyPropertyChangedFor(nameof(IsActive), nameof(HasPreviews), nameof(Status), nameof(BarTitle), nameof(BarText))]
+    [NotifyPropertyChangedFor(nameof(IsActive), nameof(Status), nameof(BarTitle), nameof(BarText))]
     private RecordingState state;
 
     [ObservableProperty]
@@ -58,14 +56,19 @@ public sealed partial class MainViewModel(GuideStore store, SettingsViewModel se
 
     public SettingsViewModel Settings => settings;
 
-    public ObservableCollection<StepPreview> Previews { get; } = [];
+    public ObservableCollection<GuideSummary> Guides { get; } = [];
+
+    public bool HasGuides => Guides.Count > 0;
+
+    /// <summary>Raised after a recording with at least one step.</summary>
+    public event Action<Guide>? Recorded;
+
+    public string CountdownText => isSingleScreenshot ? "Screenshot komt zo" : "Opname begint zo";
 
     /// <summary>From the countdown until everything has been saved.</summary>
     public bool IsActive => State != RecordingState.Idle;
 
     public bool HasError => Error.Length > 0;
-
-    public bool HasPreviews => !IsActive && Previews.Count > 0;
 
     public string Status => (IsFinished, StepCount) switch
     {
@@ -92,9 +95,15 @@ public sealed partial class MainViewModel(GuideStore store, SettingsViewModel se
     private bool CanRemoveLastStep => State == RecordingState.Recording && StepCount > 0;
 
     [RelayCommand(CanExecute = nameof(CanStart))]
-    private async Task StartAsync()
+    private Task StartAsync() => RunAsync(isScreenshot: false);
+
+    /// <summary>Makes one screenshot after the same countdown.</summary>
+    public Task TakeSingleScreenshotAsync() => CanStart ? RunAsync(isScreenshot: true) : Task.CompletedTask;
+
+    private async Task RunAsync(bool isScreenshot)
     {
-        Previews.Clear();
+        isSingleScreenshot = isScreenshot;
+        OnPropertyChanged(nameof(CountdownText));
         Error = "";
         failedSteps = 0;
         StepCount = 0;
@@ -124,6 +133,11 @@ public sealed partial class MainViewModel(GuideStore store, SettingsViewModel se
         }
 
         StartRecording();
+        if (isScreenshot && recorder is not null)
+        {
+            recorder.AddScreenshot();
+            await StopAsync();
+        }
     }
 
     [RelayCommand(CanExecute = nameof(IsCountingDown))]
@@ -143,7 +157,7 @@ public sealed partial class MainViewModel(GuideStore store, SettingsViewModel se
         try
         {
             newCapturer.Prepare();
-            hook = new MouseHook(newRecorder.AddClick);
+            hook = isSingleScreenshot ? null : new MouseHook(newRecorder.AddClick);
         }
         catch (Win32Exception)
         {
@@ -162,29 +176,35 @@ public sealed partial class MainViewModel(GuideStore store, SettingsViewModel se
     [RelayCommand(CanExecute = nameof(CanStop))]
     private async Task StopAsync()
     {
-        if (hook is null || recorder is null)
+        if (recorder is null)
         {
             return;
         }
 
         State = RecordingState.Saving;
+        Guide? finished = null;
         try
         {
-            hook.Dispose();
+            hook?.Dispose();
             hook = null;
             var guide = recorder.Guide;
             await recorder.CompleteAsync();
             StepCount = guide.Steps.Count;
             IsFinished = true;
             RemoveEmptyRecording(guide);
-            State = RecordingState.Idle;
-            await ShowPreviewsAsync(guide);
+            finished = guide;
         }
         finally
         {
             recorder = null;
             capturer?.Dispose();
             capturer = null;
+            // Before the state changes, so the window knows which one to show.
+            if (finished is { Steps.Count: > 0 })
+            {
+                Recorded?.Invoke(finished);
+            }
+
             State = RecordingState.Idle;
         }
     }
@@ -217,21 +237,22 @@ public sealed partial class MainViewModel(GuideStore store, SettingsViewModel se
         }
     }
 
-    private async Task ShowPreviewsAsync(Guide guide)
+    public async Task RefreshGuidesAsync()
     {
-        foreach (var step in guide.Steps)
+        try
         {
-            try
+            var guides = await Task.Run(store.List);
+            Guides.Clear();
+            foreach (var guide in guides)
             {
-                var path = store.GetImagePath(guide.Id, step.ImageFileName);
-                var image = await Task.Run(() => StepRenderer.Render(StepRenderer.LoadImage(path), step, palette, PreviewWidth));
-                Previews.Add(new StepPreview(step.Order, step.Title, image));
-                OnPropertyChanged(nameof(HasPreviews));
+                Guides.Add(guide);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
-            {
-                Error = "Niet alle beelden kunnen worden geopend. De opname zelf is wel bewaard.";
-            }
+
+            OnPropertyChanged(nameof(HasGuides));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Error = "De handleidingen kunnen niet worden gelezen. Heb je toegang tot de map?";
         }
     }
 
@@ -243,5 +264,3 @@ public sealed partial class MainViewModel(GuideStore store, SettingsViewModel se
             : $"{failedSteps} stappen zijn niet opgeslagen. Is de schijf vol?";
     }
 }
-
-public sealed record StepPreview(int Number, string Title, BitmapSource Image);

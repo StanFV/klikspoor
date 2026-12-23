@@ -53,28 +53,24 @@
         </DockPanel>
         <TextBlock Style="{StaticResource TekstFout}" Text="{Binding Settings.HotkeyError}" Margin="32,0,32,24" Visibility="{Binding Settings.HasHotkeyError, Converter={StaticResource WhenTrue}}" />
 
-        <!-- Temporary check of the images and click positions. The editor replaces this in phase 3. -->
-        <ScrollViewer Height="420" Background="{StaticResource NevelBrush}" VerticalScrollBarVisibility="Auto"
-                      Visibility="{Binding HasPreviews, Converter={StaticResource WhenTrue}}">
-            <ItemsControl ItemsSource="{Binding Previews}" Focusable="False" Margin="32,28,24,4">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <DockPanel Margin="0,0,0,28">
-                            <Grid DockPanel.Dock="Left" Width="32" Height="32" Margin="0,0,16,0" VerticalAlignment="Top">
-                                <Ellipse Fill="{StaticResource WitBrush}" Stroke="{StaticResource NachtBrush}" StrokeThickness="4" />
-                                <TextBlock Style="{StaticResource TekstLabel}" FontWeight="Bold" Text="{Binding Number}"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Grid>
-                            <StackPanel>
-                                <TextBlock Style="{StaticResource TekstLabel}" Text="{Binding Title}" Margin="0,6,0,10" />
-                                <Border BorderBrush="{StaticResource LijnBeeldBrush}" BorderThickness="1">
-                                    <Image Source="{Binding Image}" />
-                                </Border>
-                            </StackPanel>
-                        </DockPanel>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
+        <!-- Simple list. Phase 5 replaces this window with the start screen. -->
+        <Border Background="{StaticResource NevelBrush}" Padding="20,20,20,12" Visibility="{Binding HasGuides, Converter={StaticResource WhenTrue}}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource TekstTitel}" Text="Handleidingen" Margin="12,0,0,8" />
+                <ListBox x:Name="GuideList" Style="{StaticResource KaleLijst}" MaxHeight="260" ItemsSource="{Binding Guides}" AutomationProperties.Name="Handleidingen"
+                         MouseLeftButtonUp="OnGuideClicked" KeyDown="OnGuideKeyDown">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,5" Padding="12,10" CornerRadius="{StaticResource RadiusPaneel}" Background="{StaticResource WitBrush}" BorderBrush="{StaticResource LijnBrush}" BorderThickness="1" Cursor="Hand">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource TekstLabel}" Text="{Binding Title}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Style="{StaticResource TekstBijschrift}" Text="{Binding StepCount, StringFormat='Stappen: {0}'}" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </StackPanel>
+        </Border>
     </StackPanel>
 </Window>

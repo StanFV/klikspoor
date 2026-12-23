@@ -1,0 +1,250 @@
+<Window x:Class="Klikspoor.App.EditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Klikspoor.App.Controls"
+        xmlns:vm="clr-namespace:Klikspoor.App.ViewModels"
+        xmlns:model="clr-namespace:Klikspoor.Core.Model;assembly=Klikspoor.Core"
+        Title="{Binding GuideTitle, StringFormat='{}{0} - Klikspoor'}" Icon="Assets/klikspoor.ico"
+        Width="1440" Height="900" MinWidth="900" MinHeight="640" WindowStartupLocation="CenterScreen" SizeChanged="OnSizeChanged"
+        FontFamily="{StaticResource KlikspoorFont}" FontSize="15" Foreground="{StaticResource NachtBrush}" Background="{StaticResource NachtBrush}" UseLayoutRounding="True">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="36" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="WhenTrue" />
+        <controls:EqualsConverter x:Key="Equals" />
+        <controls:MinusMarginConverter x:Key="MinusMargin" Margin="34" />
+        <Style x:Key="Scheiding" TargetType="Border">
+            <Setter Property="Height" Value="1" />
+            <Setter Property="Background" Value="{StaticResource LijnBrush}" />
+            <Setter Property="Margin" Value="0,18,0,8" />
+        </Style>
+        <Style x:Key="EigenschapTitel" TargetType="TextBlock" BasedOn="{StaticResource TekstLabel}">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </Window.Resources>
+    <DockPanel>
+        <DockPanel.Style>
+            <Style TargetType="DockPanel">
+                <Style.Triggers>
+                    <!-- Windows lets a maximised window stick out of the screen by the width of its border. -->
+                    <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+                        <Setter Property="Margin" Value="7" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </DockPanel.Style>
+
+        <!-- Title bar -->
+        <DockPanel DockPanel.Dock="Top" Height="36" Background="{StaticResource NachtBrush}">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Style="{StaticResource KnopTitelbalk}" Tag="{StaticResource IcoonMinimaliseren}" Click="OnMinimize" AutomationProperties.Name="Minimaliseren" />
+                <Button Style="{StaticResource KnopTitelbalk}" Tag="{StaticResource IcoonMaximaliseren}" Click="OnMaximize" AutomationProperties.Name="Maximaliseren" />
+                <Button Style="{StaticResource KnopTitelbalk}" Tag="{StaticResource IcoonSluiten}" Click="OnCloseWindow" AutomationProperties.Name="Sluiten" />
+            </StackPanel>
+            <Image Source="{StaticResource BeeldmerkDonker}" Width="18" Height="18" Margin="15,0,9,0" />
+            <TextBlock Text="Klikspoor" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource WitBrush}" VerticalAlignment="Center" />
+        </DockPanel>
+
+        <!-- Top bar -->
+        <Border DockPanel.Dock="Top" Height="68" Background="{StaticResource WitBrush}" BorderBrush="{StaticResource LijnBrush}" BorderThickness="0,0,0,1">
+            <DockPanel Margin="20,0">
+                <Button DockPanel.Dock="Left" Style="{StaticResource KnopIcoon}" Background="{StaticResource NevelBrush}" Click="OnBack" ToolTip="Terug naar overzicht" AutomationProperties.Name="Terug naar overzicht">
+                    <Path Style="{StaticResource IcoonKlein}" Data="{StaticResource IcoonVorige}" />
+                </Button>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource KnopIcoon}" Command="{Binding UndoCommand}" ToolTip="Ongedaan maken (Ctrl + Z)" AutomationProperties.Name="Ongedaan maken">
+                        <Path Style="{StaticResource IcoonKlein}" Data="{StaticResource IcoonTerug}" />
+                    </Button>
+                    <Button Style="{StaticResource KnopIcoon}" Command="{Binding RedoCommand}" Margin="8,0" ToolTip="Opnieuw uitvoeren (Ctrl + Y)" AutomationProperties.Name="Opnieuw uitvoeren">
+                        <Path Style="{StaticResource IcoonKlein}" Data="{StaticResource IcoonOpnieuw}" />
+                    </Button>
+                    <CheckBox x:Name="PropertiesButton" Visibility="Collapsed" Margin="0,0,8,0" Checked="OnPropertiesToggled" Unchecked="OnPropertiesToggled" Content="Eigenschappen" Style="{StaticResource KnopKeuze}" />
+                    <Button Style="{StaticResource KnopTweede}" Padding="18,0" Content="Stappen opnemen" Command="{Binding RecordStepsCommand}" ToolTip="Neem verder op. De nieuwe stappen komen achteraan." />
+                    <!-- Phase 4 brings the export. -->
+                    <Button Style="{StaticResource KnopHoofd}" Content="Exporteren" IsEnabled="False" Margin="8,0,0,0" ToolTip="Exporteren komt in de volgende versie." ToolTipService.ShowOnDisabled="True" />
+                </StackPanel>
+                <StackPanel Margin="12,0" VerticalAlignment="Center">
+                    <!-- The first column shrinks, so a long title makes room for the pencil. -->
+                    <Grid HorizontalAlignment="Left">
+                        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource TekstTitel}" Text="{Binding GuideTitle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                        <CheckBox x:Name="TitleButton" Grid.Column="1" Style="{StaticResource PotloodKnop}" Margin="4,-6,0,-6" ToolTip="Titel en inleiding aanpassen" AutomationProperties.Name="Titel en inleiding aanpassen" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource TekstBijschrift}" Text="{Binding Subtitle}" Margin="0,1,0,0" AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Popup PlacementTarget="{Binding ElementName=TitleButton}" Placement="Bottom" HorizontalOffset="-24" VerticalOffset="8" AllowsTransparency="True" StaysOpen="False"
+               IsOpen="{Binding ElementName=TitleButton, Path=IsChecked}" Opened="OnTitleOpened">
+            <Border Width="440" Background="{StaticResource WitBrush}" BorderBrush="{StaticResource NachtBrush}" BorderThickness="1.5" CornerRadius="{StaticResource RadiusPaneel}" Padding="20">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource TekstLabel}" Text="Titel van de handleiding" Margin="0,0,0,6" />
+                    <TextBox x:Name="TitleBox" Style="{StaticResource Veld}" IsUndoEnabled="False" Text="{Binding GuideTitle, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Titel van de handleiding" />
+                    <TextBlock Style="{StaticResource TekstBijschrift}" Text="Komt op het voorblad en in de koptekst." Margin="0,6,0,16" />
+                    <TextBlock Style="{StaticResource TekstLabel}" Text="Inleiding" Margin="0,0,0,6" />
+                    <TextBox Style="{StaticResource VeldGroot}" IsUndoEnabled="False" Text="{Binding Introduction, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Inleiding" />
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <Grid Background="{StaticResource NevelBrush}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="296" />
+                <ColumnDefinition />
+                <ColumnDefinition x:Name="PropertiesColumn" Width="320" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Steps as stops on a line -->
+            <Border Background="{StaticResource WitBrush}" BorderBrush="{StaticResource LijnBrush}" BorderThickness="0,0,1,0">
+                <ScrollViewer x:Name="StepScroll" Focusable="False" VerticalScrollBarVisibility="Auto" Margin="0,15,0,0">
+                <StackPanel Margin="14,0,14,20">
+                <ListBox x:Name="StepList" Style="{StaticResource KaleLijst}" ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedItem}" AllowDrop="True"
+                         AutomationProperties.Name="Stappen"
+                         PreviewMouseLeftButtonDown="OnStepMouseDown" PreviewMouseMove="OnStepMouseMove"
+                         DragOver="OnStepDragOver" DragLeave="OnStepDragLeave" Drop="OnStepDrop"
+                         PreviewKeyDown="OnStepKeyDown" SelectionChanged="OnStepSelected">
+                    <!-- The scroll viewer outside the list also moves the button below it. -->
+                    <ListBox.Template>
+                        <ControlTemplate TargetType="ListBox"><ItemsPresenter /></ControlTemplate>
+                    </ListBox.Template>
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel /></ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Height="98">
+                                <Grid.RowDefinitions><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
+                                <Rectangle x:Name="LineAbove" Width="6" Margin="17,0,0,0" HorizontalAlignment="Left" Fill="{StaticResource NachtBrush}" />
+                                <Rectangle x:Name="LineBelow" Grid.Row="1" Width="6" Margin="17,0,0,0" HorizontalAlignment="Left" Fill="{StaticResource LijnBrush}" />
+                                <Border x:Name="Row" Grid.RowSpan="2" Margin="0,5" CornerRadius="{StaticResource RadiusPaneel}" Background="Transparent">
+                                    <Grid Margin="4,0,10,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="32" /><ColumnDefinition Width="12" /><ColumnDefinition Width="76" /><ColumnDefinition Width="12" /><ColumnDefinition />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid Width="32" Height="32">
+                                            <Ellipse x:Name="Stop" Fill="{StaticResource WitBrush}" Stroke="{StaticResource NachtBrush}" StrokeThickness="4" />
+                                            <TextBlock x:Name="Number" Text="{Binding Number}" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <Border Grid.Column="2" Width="76" Height="52" BorderThickness="1" BorderBrush="{StaticResource LijnBeeldBrush}" Background="{StaticResource NevelDiepBrush}">
+                                            <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
+                                        </Border>
+                                        <TextBlock x:Name="Title" Grid.Column="4" Text="{Binding Title}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" LineHeight="19.5" MaxHeight="58.5" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                                <Rectangle Grid.RowSpan="2" Height="4" VerticalAlignment="Top" Margin="0,-2" Fill="{StaticResource KlikBrush}" Visibility="{Binding IsDropBefore, Converter={StaticResource WhenTrue}}" />
+                                <Rectangle Grid.RowSpan="2" Height="4" VerticalAlignment="Bottom" Margin="0,-2" Fill="{StaticResource KlikBrush}" Visibility="{Binding IsDropAfter, Converter={StaticResource WhenTrue}}" />
+                            </Grid>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                    <Setter TargetName="Row" Property="Background" Value="{StaticResource NevelBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding State}" Value="{x:Static vm:StopState.Passed}">
+                                    <Setter TargetName="LineBelow" Property="Fill" Value="{StaticResource NachtBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding State}" Value="{x:Static vm:StopState.Active}">
+                                    <Setter TargetName="Row" Property="Background" Value="{StaticResource KlikTintBrush}" />
+                                    <Setter TargetName="Stop" Property="Fill" Value="{StaticResource KlikBrush}" />
+                                    <Setter TargetName="Stop" Property="Stroke" Value="{StaticResource KlikBrush}" />
+                                    <Setter TargetName="Number" Property="Foreground" Value="{StaticResource WitBrush}" />
+                                    <Setter TargetName="Title" Property="FontWeight" Value="Bold" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding State}" Value="{x:Static vm:StopState.Ahead}">
+                                    <Setter TargetName="LineAbove" Property="Fill" Value="{StaticResource LijnBrush}" />
+                                    <Setter TargetName="Stop" Property="Stroke" Value="{StaticResource HalteLeegBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsFirst}" Value="True"><Setter TargetName="LineAbove" Property="Visibility" Value="Hidden" /></DataTrigger>
+                                <DataTrigger Binding="{Binding IsLast}" Value="True"><Setter TargetName="LineBelow" Property="Visibility" Value="Hidden" /></DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <Button Style="{StaticResource KnopStippel}" Height="44" Margin="0,9,0,0" Content="Stap toevoegen" Command="{Binding AddStepCommand}"
+                        ToolTip="Maak één screenshot na drie tellen. Die komt achteraan." />
+                </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Image with tools -->
+            <DockPanel Grid.Column="1" Margin="14,20,14,0">
+                <Border x:Name="Tools" DockPanel.Dock="Top" HorizontalAlignment="Center" Background="{StaticResource WitBrush}" BorderBrush="{StaticResource LijnBrush}" BorderThickness="1"
+                        CornerRadius="{StaticResource RadiusPaneel}" Padding="4,5" Margin="0,0,0,10" IsEnabled="{Binding CanEditImage}">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Style="{StaticResource Gereedschap}" GroupName="Tool" Content="Selecteer" Tag="{StaticResource IcoonSelecteer}" ToolTip="Selecteer, verplaats of pas iets aan" IsChecked="{Binding Tool, Converter={StaticResource Equals}, ConverterParameter={x:Static vm:EditorTool.Select}}" />
+                        <RadioButton Style="{StaticResource Gereedschap}" GroupName="Tool" Content="Zoom" Background="{StaticResource ZoomBrush}" Tag="{StaticResource IcoonZoom}" ToolTip="Zoom: bepaal wat in de export te zien is" IsChecked="{Binding Tool, Converter={StaticResource Equals}, ConverterParameter={x:Static vm:EditorTool.Zoom}}" />
+                        <RadioButton Style="{StaticResource Gereedschap}" GroupName="Tool" Content="Pijl" Tag="{StaticResource IcoonPijl}" ToolTip="Pijl: wijs iets aan" IsChecked="{Binding Tool, Converter={StaticResource Equals}, ConverterParameter={x:Static vm:EditorTool.Arrow}}" />
+                        <RadioButton Style="{StaticResource Gereedschap}" GroupName="Tool" Content="Kader" Tag="{StaticResource IcoonKader}" ToolTip="Kader: zet een rand om iets heen" IsChecked="{Binding Tool, Converter={StaticResource Equals}, ConverterParameter={x:Static vm:EditorTool.Frame}}" />
+                        <RadioButton Style="{StaticResource Gereedschap}" GroupName="Tool" Content="Tekst" Tag="{StaticResource IcoonTekst}" ToolTip="Tekst: schrijf op de afbeelding" IsChecked="{Binding Tool, Converter={StaticResource Equals}, ConverterParameter={x:Static vm:EditorTool.Text}}" />
+                        <RadioButton Style="{StaticResource Gereedschap}" GroupName="Tool" Content="Nummer" Tag="{StaticResource IcoonNummer}" ToolTip="Nummer: zet een genummerd rondje neer" IsChecked="{Binding Tool, Converter={StaticResource Equals}, ConverterParameter={x:Static vm:EditorTool.Number}}" />
+                        <RadioButton Style="{StaticResource Gereedschap}" GroupName="Tool" Content="Blur" Tag="{StaticResource IcoonBlur}" ToolTip="Blur: maak gevoelige gegevens onleesbaar" IsChecked="{Binding Tool, Converter={StaticResource Equals}, ConverterParameter={x:Static vm:EditorTool.Blur}}" />
+                    </StackPanel>
+                </Border>
+                <Grid>
+                    <controls:StepCanvas x:Name="Canvas" AutomationProperties.Name="Afbeelding van de stap" AutomationProperties.HelpText="{Binding Hint}" />
+                    <TextBlock Style="{StaticResource TekstFout}" Text="{Binding ImageError}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Grid>
+            </DockPanel>
+
+            <!-- Properties -->
+            <Border x:Name="Properties" Grid.Column="2" Width="320" Background="{StaticResource WitBrush}" BorderBrush="{StaticResource LijnBrush}" BorderThickness="1,0,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" IsEnabled="{Binding HasStep}">
+                    <DockPanel Margin="20,20,20,14" MinHeight="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}, Converter={StaticResource MinusMargin}}" LastChildFill="False">
+                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource TekstTitel}" Text="{Binding StepHeading}" Margin="0,0,0,18" />
+                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource TekstLabel}" Text="Titel" Margin="0,0,0,6" />
+                        <TextBox DockPanel.Dock="Top" Style="{StaticResource Veld}" IsUndoEnabled="False" Text="{Binding StepTitle, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Titel van de stap" />
+                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource TekstLabel}" Text="Toelichting" Margin="0,18,0,6" />
+                        <TextBox DockPanel.Dock="Top" Style="{StaticResource VeldGroot}" IsUndoEnabled="False" Text="{Binding StepDescription, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Toelichting" />
+
+                        <Border DockPanel.Dock="Top" Style="{StaticResource Scheiding}" />
+                        <DockPanel DockPanel.Dock="Top" LastChildFill="False">
+                            <TextBlock Style="{StaticResource EigenschapTitel}" Text="Klikmarkering" />
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Schakelaar}" IsChecked="{Binding IsMarkerVisible}" IsEnabled="{Binding CanEditImage}" AutomationProperties.Name="Klikmarkering tonen" />
+                        </DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Visibility="{Binding IsMarkerVisible, Converter={StaticResource WhenTrue}}">
+                            <Border Style="{StaticResource KeuzeVlak}" Margin="0,4,0,0">
+                                <UniformGrid Rows="1">
+                                    <RadioButton Style="{StaticResource Keuze}" Padding="4,0" GroupName="Marker" Content="Kader" IsChecked="{Binding MarkerShape, Converter={StaticResource Equals}, ConverterParameter={x:Static model:MarkerShape.Frame}}" />
+                                    <RadioButton Style="{StaticResource Keuze}" Padding="4,0" GroupName="Marker" Content="Ring" IsChecked="{Binding MarkerShape, Converter={StaticResource Equals}, ConverterParameter={x:Static model:MarkerShape.Ring}}" />
+                                    <RadioButton Style="{StaticResource Keuze}" Padding="4,0" GroupName="Marker" Content="Nummer" IsChecked="{Binding MarkerShape, Converter={StaticResource Equals}, ConverterParameter={x:Static model:MarkerShape.Number}}" />
+                                </UniformGrid>
+                            </Border>
+                            <StackPanel Visibility="{Binding HasMarkerSpace, Converter={StaticResource WhenTrue}}">
+                                <DockPanel Margin="0,12,0,0">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding MarkerSpaceText}" />
+                                    <TextBlock Text="Ruimte rondom" />
+                                </DockPanel>
+                                <Slider Style="{StaticResource Schuif}" Minimum="0" Maximum="32" SmallChange="1" LargeChange="4" Value="{Binding MarkerSpace}" AutomationProperties.Name="Ruimte rondom" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <Border DockPanel.Dock="Top" Style="{StaticResource Scheiding}" Margin="0,10,0,8" />
+                        <DockPanel DockPanel.Dock="Top" LastChildFill="False">
+                            <TextBlock Style="{StaticResource EigenschapTitel}" Text="Inzoomen in export" />
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Schakelaar}" IsChecked="{Binding IsZoomed}" IsEnabled="{Binding CanEditImage}" AutomationProperties.Name="Inzoomen in export" />
+                        </DockPanel>
+                        <Button DockPanel.Dock="Top" Style="{StaticResource KnopTweede}" Content="Zoom op klik" Command="{Binding ZoomOnClickCommand}" Margin="0,4,0,0" />
+
+                        <StackPanel DockPanel.Dock="Top" Visibility="{Binding HasBlur, Converter={StaticResource WhenTrue}}">
+                            <Border Style="{StaticResource Scheiding}" />
+                            <TextBlock Style="{StaticResource EigenschapTitel}" Text="Blur" Margin="0,8" />
+                            <Button Style="{StaticResource KnopTweede}" Content="Blur definitief toepassen" Command="{Binding ApplyBlurPermanentlyCommand}" />
+                        </StackPanel>
+
+                        <StackPanel DockPanel.Dock="Top" Visibility="{Binding HasSelectedAnnotation, Converter={StaticResource WhenTrue}}">
+                            <Border Style="{StaticResource Scheiding}" />
+                            <TextBlock Style="{StaticResource EigenschapTitel}" Text="{Binding SelectionName, StringFormat='Gekozen: {0}'}" Margin="0,8" />
+                            <TextBox x:Name="AnnotationText" Style="{StaticResource VeldGroot}" Height="68" Margin="0,0,0,8" IsUndoEnabled="False" Text="{Binding SelectedText, UpdateSourceTrigger=PropertyChanged}"
+                                     Visibility="{Binding HasText, Converter={StaticResource WhenTrue}}" AutomationProperties.Name="Tekst op de afbeelding" />
+                            <Button Style="{StaticResource KnopTweede}" Content="Weghalen" Command="{Binding DeleteSelectionCommand}" />
+                        </StackPanel>
+
+                        <Button DockPanel.Dock="Bottom" Style="{StaticResource KnopVerwijderen}" Content="Stap verwijderen" Command="{Binding DeleteStepCommand}" />
+                        <Button DockPanel.Dock="Bottom" Style="{StaticResource KnopRustig}" Content="Stap dupliceren" Command="{Binding DuplicateStepCommand}" Margin="0,18,0,0" />
+                    </DockPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>
