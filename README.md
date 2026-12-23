@@ -1,8 +1,34 @@
-# Klikspoor
+<a href="https://stanfv.github.io/klikspoor/"><img src="docs/beeld/banner.png" alt="Klikspoor. Klik de route één keer voor. Klikspoor legt elke klik vast en zet er een stappenplan van klaar."></a>
 
-Probeer het in je browser: https://stanfv.github.io/klikspoor/
+<h1 align="center">Klikspoor</h1>
 
-Klikspoor is een Windows-programma dat tijdens het klikken screenshots maakt en die omzet in een bewerkbaar stappenplan. Alles blijft op je eigen computer: geen account, geen cloud en geen netwerkverkeer.
+<p align="center">
+  <a href="https://github.com/StanFV/klikspoor/releases/latest"><b>Downloaden voor Windows 11</b></a> ·
+  <a href="https://stanfv.github.io/klikspoor/"><b>Probeer het in je browser</b></a> ·
+  <a href="docs/Handleiding%20Klikspoor.pdf"><b>Handleiding</b></a>
+</p>
+
+Klikspoor is een gratis Windows-programma dat screenshots maakt terwijl je klikt en die omzet in een bewerkbaar stappenplan. Alles blijft op je eigen computer: geen account, geen cloud en geen netwerkverkeer.
+
+## Zo werkt het
+
+### 1. Klik de route voor
+
+Start een opname en doe wat je altijd doet. Elke klik wordt een stap met een screenshot en een korte tekst.
+
+![Het startscherm van Klikspoor met vier handleidingen](docs/beeld/startscherm.png)
+
+### 2. Maak het duidelijk
+
+Pas teksten aan, zoom in, wijs iets aan of blur gevoelige gegevens.
+
+![De editor met de stappen links, het beeld in het midden en de eigenschappen rechts](docs/beeld/editor.png)
+
+### 3. Deel je stappenplan
+
+Exporteer naar PDF, Word, HTML of losse afbeeldingen, in de stijl van Klikspoor of met je eigen logo, kleuren en lettertype.
+
+![Een geëxporteerd stappenplan met een voorblad en twee pagina's met stappen](docs/beeld/export.png)
 
 ## Installeren
 
