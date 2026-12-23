@@ -1,0 +1,66 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+
+  <!-- Never change the UpgradeCode: Windows uses it to recognise an earlier version. -->
+  <Package Name="Klikspoor" Manufacturer="Klikspoor" Version="!(bind.fileVersion.KlikspoorExe)"
+           UpgradeCode="F6C75A70-30EF-4B70-950A-73724C39DCD4" Language="1043" Codepage="1252"
+           Scope="perUserOrMachine" Compressed="yes">
+
+    <MajorUpgrade DowngradeErrorMessage="Er is al een nieuwere versie van Klikspoor geïnstalleerd." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AppIcon" SourceFile="..\src\Klikspoor.App\Assets\klikspoor.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+
+    <!-- The folder has the same name as the folder with guides, so other editions can stand beside it. -->
+    <!-- Without administrator rights, Windows turns this into the Programs folder of the user. -->
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Klikspoor.Open">
+        <Component Id="Program">
+          <File Id="KlikspoorExe" Source="$(PublishFolder)Klikspoor.exe" KeyPath="yes" />
+        </Component>
+        <Component Id="Manual">
+          <File Id="ManualPdf" Source="$(PublishFolder)Handleiding Klikspoor.pdf" KeyPath="yes" />
+        </Component>
+        <Component Id="Notices">
+          <File Id="NoticesTxt" Source="$(PublishFolder)THIRD-PARTY-NOTICES.txt" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="Shortcuts">
+        <Shortcut Id="AppShortcut" Name="Klikspoor" Target="[INSTALLFOLDER]Klikspoor.exe" WorkingDirectory="INSTALLFOLDER"
+                  Icon="AppIcon" Description="Maak een stappenplan van je klikken" />
+        <Shortcut Id="ManualShortcut" Name="Handleiding Klikspoor" Target="[INSTALLFOLDER]Handleiding Klikspoor.pdf" WorkingDirectory="INSTALLFOLDER" />
+        <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+        <RegistryValue Root="HKMU" Key="Software\Klikspoor.Open" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="Klikspoor">
+      <ComponentRef Id="Program" />
+      <ComponentRef Id="Manual" />
+      <ComponentRef Id="Notices" />
+      <ComponentRef Id="Shortcuts" />
+    </Feature>
+
+    <WixVariable Id="WixUIBannerBmp" Value="banner.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="dialog.bmp" />
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Klikspoor nu starten" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <Property Id="WixShellExecTarget" Value="[#KlikspoorExe]" />
+    <CustomAction Id="LaunchApp" BinaryRef="Wix4UtilCA_X64" DllEntry="WixShellExec" Impersonate="yes" />
+
+    <!-- Skips the licence and the folder: there is nothing to choose for the user. -->
+    <ui:WixUI Id="WixUI_InstallDir" />
+    <UI>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="VerifyReadyDlg" Condition="NOT Installed" Order="10" />
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Condition="NOT Installed" Order="10" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchApp"
+               Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+    </UI>
+  </Package>
+</Wix>

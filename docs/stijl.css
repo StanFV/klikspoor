@@ -204,6 +204,7 @@ kbd { display: grid; place-items: center; min-width: 76px; height: 76px; padding
 .download { padding: clamp(80px, 11vw, 144px) var(--rand) clamp(56px, 7vw, 88px); background: var(--nacht); color: var(--wit); text-align: center; }
 .download h2, .download p { margin-left: auto; margin-right: auto; }
 .download p { max-width: 34em; margin-top: 18px; margin-bottom: 32px; font-size: 19px; color: var(--zacht); }
+.download p a { color: var(--wit); }
 .eind { display: block; width: min(600px, 100%); margin: 64px auto 0; }
 .eind path { stroke: var(--wit); stroke-width: 6; }
 .eind .stippel { stroke-dasharray: 9 9; animation: rijd 1s linear infinite; }

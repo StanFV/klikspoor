@@ -1,0 +1,23 @@
+<!-- Exactly 5.0.2: the last version without a fee for commercial use (licence MS-RL). -->
+<Project Sdk="WixToolset.Sdk/5.0.2">
+
+  <PropertyGroup>
+    <OutputName>Klikspoor</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <Cultures>nl-NL</Cultures>
+    <PublishFolder Condition="'$(PublishFolder)' == ''">$(MSBuildThisFileDirectory)..\publish\</PublishFolder>
+    <!-- ICE57 does not know packages for one user or the whole computer. HKMU follows the choice. -->
+    <SuppressIces>ICE57</SuppressIces>
+    <DefineConstants>PublishFolder=$(PublishFolder)</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="[5.0.2]" />
+    <PackageReference Include="WixToolset.Util.wixext" Version="[5.0.2]" />
+  </ItemGroup>
+
+  <Target Name="CopyToPublish" AfterTargets="Build">
+    <Copy SourceFiles="$(OutputPath)nl-NL\Klikspoor.msi" DestinationFolder="$(PublishFolder)" />
+  </Target>
+
+</Project>

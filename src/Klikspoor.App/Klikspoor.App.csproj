@@ -24,6 +24,8 @@
     <Resource Include="Fonts\*.ttf" />
     <!-- The licence of the font has to travel with the app. -->
     <None Include="Fonts\OFL.txt" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" Link="THIRD-PARTY-NOTICES.txt" />
+    <None Include="..\..\docs\Handleiding Klikspoor.pdf" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" Link="Handleiding Klikspoor.pdf" />
   </ItemGroup>
 
   <ItemGroup>

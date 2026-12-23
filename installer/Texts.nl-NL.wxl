@@ -1,0 +1,15 @@
+<!-- Replaces the standard texts, which address the user formally. -->
+<WixLocalization Culture="nl-NL" xmlns="http://wixtoolset.org/schemas/v4/wxl">
+  <String Id="WelcomeDlgTitle" Value="{\WixUI_Font_Bigger}Klikspoor installeren" />
+  <String Id="WelcomeDlgDescription" Value="Met Klikspoor maak je een stappenplan terwijl je klikt. Klik op Volgende om door te gaan." />
+  <String Id="WelcomeDlgDescriptionChange" Value="Klikspoor staat al op deze computer. Klik op Volgende om de installatie te herstellen of te verwijderen." />
+  <String Id="WelcomeUpdateDlgDescriptionUpdate" Value="Klik op Volgende om Klikspoor bij te werken." />
+  <String Id="VerifyReadyDlgInstallText" Value="Klik op Installeren om te beginnen. Je hebt geen adminrechten nodig." />
+  <String Id="VerifyReadyDlgRemoveText" Value="Klik op Verwijderen om Klikspoor van deze computer te halen. Je handleidingen blijven bewaard." />
+  <String Id="VerifyReadyDlgRepairText" Value="Klik op Herstellen om de installatie van Klikspoor te herstellen." />
+  <String Id="ExitDialogTitle" Value="{\WixUI_Font_Bigger}Klikspoor is klaar voor gebruik" />
+  <String Id="ExitDialogDescription" Value="Je vindt Klikspoor en de handleiding in het startmenu. Klik op Voltooien om dit venster te sluiten." />
+  <String Id="UserExitTitle" Value="{\WixUI_Font_Bigger}De installatie is gestopt" />
+  <String Id="UserExitDescription1" Value="Er is niets veranderd op je computer. Start het installatiebestand opnieuw als je Klikspoor later wilt installeren." />
+  <String Id="CancelDlgText" Value="Weet je zeker dat je de installatie wilt stoppen?" />
+</WixLocalization>

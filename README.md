@@ -4,7 +4,14 @@ Probeer het in je browser: https://stanfv.github.io/klikspoor/
 
 Klikspoor is een Windows-programma dat tijdens het klikken screenshots maakt en die omzet in een bewerkbaar stappenplan. Alles blijft op je eigen computer: geen account, geen cloud en geen netwerkverkeer.
 
-Deze versie is in ontwikkeling. Fase 0 tot en met 5 zijn klaar: je kunt opnemen, bewerken en exporteren, ook met een eigen sjabloon. De installatie en de handleiding volgen nog.
+## Installeren
+
+Download het nieuwste bestand bij [Releases](https://github.com/StanFV/klikspoor/releases/latest). Je hebt Windows 11 (x64) nodig, maar geen .NET of adminrechten.
+
+- **Klikspoor.msi:** zet Klikspoor en de handleiding in het startmenu.
+- **Klikspoor.exe:** start zonder installatie.
+
+Klikspoor is nog niet digitaal ondertekend. Windows kan daarom waarschuwen dat het de maker niet kent. De eerste stappen staan in de [handleiding](docs/Handleiding%20Klikspoor.pdf).
 
 ## Bouwen
 
@@ -14,6 +21,13 @@ Je hebt Windows 11 en de .NET 10 SDK nodig.
 dotnet build Klikspoor.sln
 dotnet test Klikspoor.sln
 dotnet run --project src/Klikspoor.App
+```
+
+Een uitgave maken, met het resultaat in `publish/`:
+
+```
+dotnet publish src/Klikspoor.App -p:PublishProfile=Klikspoor
+dotnet build installer/Klikspoor.Installer.wixproj -c Release
 ```
 
 ## Opnemen
@@ -47,6 +61,8 @@ Bewerken verandert het originele PNG-bestand niet. Alleen "Blur definitief toepa
 - **PNG:** een map met alleen de afbeeldingen.
 - **Klembord:** de hele handleiding of alleen de gekozen stap.
 
+Met Nieuw sjabloon maak je een eigen stijl met je logo, kleuren en lettertype. Een voorblad zet je aan of uit. Een eigen lettertype gaat bij Word en HTML alleen op naam mee.
+
 Een blur zit in de pixels van de export en is daar niet weg te halen. Vensternamen gaan niet mee.
 
 ## Opslag en privacy
@@ -61,6 +77,7 @@ Opnames staan in `%LOCALAPPDATA%\Klikspoor.Open\Guides`, met per opname een map 
 ## Mappen
 
 - `src/`: het programma.
+- `installer/`: het installatiebestand met WiX 5.0.2.
 - `klikspoor-design/`: de huisstijl met voorbeeldschermen.
 - `docs/`: de webpagina voor GitHub Pages, zonder externe bestanden. Open `docs/index.html` om hem te bekijken.
 
@@ -68,4 +85,4 @@ Opnames staan in `%LOCALAPPDATA%\Klikspoor.Open\Guides`, met per opname een map 
 
 De code valt onder de [MIT-licentie](LICENSE). Het programma gebruikt CommunityToolkit.Mvvm, DocumentFormat.OpenXml en PDFsharp 6.2.4 (alle drie MIT) en de tests gebruiken xUnit (Apache 2.0).
 
-Atkinson Hyperlegible Next valt onder de SIL Open Font License. Zie `src/Klikspoor.App/Fonts/OFL.txt`.
+Atkinson Hyperlegible Next valt onder de SIL Open Font License. Zie `src/Klikspoor.App/Fonts/OFL.txt`. Alle licentieteksten staan in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).

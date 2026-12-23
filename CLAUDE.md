@@ -23,3 +23,5 @@ dotnet run --project src/Klikspoor.App
 - Een eigen exportsjabloon heeft een naam, logo, accentkleur, tekstkleur en lettertype (`ExportTemplate`). De zachtere kleuren volgen uit de tekstkleur in `ExportStyle.Apply`. Klikspoor zelf is geen opgeslagen sjabloon.
 - Alleen Atkinson Hyperlegible Next reist mee in HTML. Een ander lettertype gaat daar op naam, want de licentie verbiedt meesturen vaak.
 - De maten van het voorblad staan in `Cover` en gelden voor PDF en Word.
+- Verander de `UpgradeCode` in `installer/Package.wxs` nooit. De installatiemap heet `Klikspoor.Open`, zodat andere edities ernaast kunnen staan.
+- Werkt een uitgave de bediening bij, neem dan ook `docs/Handleiding Klikspoor.pdf` opnieuw op.
